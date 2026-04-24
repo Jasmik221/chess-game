@@ -3,7 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
-
+//class responsible for loading images
 namespace SzachyUi
 {
     public static class Images
@@ -27,12 +27,12 @@ namespace SzachyUi
             { Piece_Type.Queen,  LoadImage("Asset/QueenB.png") },
             { Piece_Type.King,   LoadImage("Asset/KingB.png") }
         };
-
+        //loads image from file path
         private static ImageSource LoadImage(string filePath)
         {
             return new BitmapImage(new Uri(filePath, UriKind.Relative));
         }
-
+        //returns image source for given piece
         public static ImageSource GetImage(Piece piece)
         {
             if (piece == null)
@@ -42,7 +42,7 @@ namespace SzachyUi
 
             return GetImage(piece.Color, piece.Type);
         }
-
+        //returns image source for given color and piece type
         public static ImageSource GetImage(Player color, Piece_Type type)
         {
             return color switch

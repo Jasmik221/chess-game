@@ -79,5 +79,13 @@ namespace ChessLogic
         {
             return ForwardMoves(from, board).Concat(DiagonalMoves(from, board));
         }
+        public override bool canCaptureKing(Position from, Board board)
+        {
+            return DiagonalMoves(from, board).Any(Move=>
+            {
+                Piece piece = board[Move.ToPos];
+                return piece != null && piece.Type == Piece_Type.King;
+            });
+        }
     }
 }

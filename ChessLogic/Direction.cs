@@ -17,16 +17,16 @@ namespace ChessLogic
         public readonly static Direction SouthWest = South + West;
         public int RowDelta { get; }
         public int ColumnDelta { get; }
-        public Direction(int rowDelta, int columnDelta)
+        public Direction(int rowDelta, int columnDelta)// Constructor to initialize the direction with row and column deltas
         {
             RowDelta = rowDelta;
             ColumnDelta = columnDelta;
         }
-        public static Direction operator +(Direction a, Direction b)
+        public static Direction operator +(Direction a, Direction b)// Define addition operator to combine two directions
         {
             return new Direction(a.RowDelta + b.RowDelta, a.ColumnDelta + b.ColumnDelta);
         }
-        public static Direction operator *(int scalar, Direction dirs)
+        public static Direction operator *(int scalar, Direction dirs)// Define multiplication operator to scale a direction by an integer
         {
             return new Direction(scalar * dirs.RowDelta, scalar * dirs.ColumnDelta);
         }

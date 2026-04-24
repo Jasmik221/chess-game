@@ -9,16 +9,14 @@ using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using System.Windows.Shapes;
 using ChessLogic;
-
+// class responsible for main window of the application, handling user interactions and displaying the chess board
 namespace SzachyUi
 {
-    /// <summary>
-    /// Interaction logic for MainWindow.xaml
-    /// </summary>
+    
     public partial class MainWindow : Window
     {
         private readonly Image[,] pieceImages = new Image[8, 8];
-        private readonly Rectangle[,] highlights = new Rectangle[8, 8];
+        private readonly Rectangle[,] highlights = new Rectangle[8, 8];// cache for legal moves from the selected position, mapping destination positions to their corresponding moves
         private readonly Dictionary<Position, Move> moveCache = new Dictionary<Position, Move>();
 
 
@@ -31,7 +29,7 @@ namespace SzachyUi
             InitializeBoard();
             gameState = new GameState(Board.Initial(), Player.White);
             DrawBoard(gameState.Board);
-            // TEST
+            
 
 
         }
@@ -47,9 +45,9 @@ namespace SzachyUi
                     };
 
                     pieceImages[row, col] = pieceImage;
-                    PieceGrid.Children.Add(pieceImage);
+                    PieceGrid.Children.Add(pieceImage);// add piece image to the grid
 
-                    Rectangle highlight = new Rectangle();
+                    Rectangle highlight = new Rectangle();// create highlight rectangle for legal move indication
                     highlights[row, col] = highlight;
                     HighlightGrid.Children.Add(highlight);
                 }
@@ -82,14 +80,14 @@ namespace SzachyUi
                 OnToPositionSelected(pos);
             }
         }
-        private Position ToSquarePosition(Point point)
+        private Position ToSquarePosition(Point point)// convert mouse click coordinates to board position
         {
             double squareSize = BoardGrid.ActualWidth / 8;
             int row = (int)(point.Y / squareSize);
             int col = (int)(point.X / squareSize);
             return new Position(row, col);
         }
-        private void OnFromPositionSelected( Position pos)
+        private void OnFromPositionSelected( Position pos)// handle selection of piece to move, checking for legal moves and highlighting them
         {
             IEnumerable<Move> moves = gameState.LegalMovesForPiece(pos);
 
@@ -101,7 +99,7 @@ namespace SzachyUi
             }
         }
 
-        private void OnToPositionSelected(Position pos)
+        private void OnToPositionSelected(Position pos)// handle selection of destination position and executing the move
         {
             selectedPos = null;
             HideHighlights();
@@ -111,12 +109,12 @@ namespace SzachyUi
             }
         }
 
-        private void HandleMove(Move move)
+        private void HandleMove(Move move)// execute the move and update the board display
         {
             gameState.MakeMove(move);
             DrawBoard(gameState.Board);
         }
-        private void CacheMoves(IEnumerable<Move> moves)
+        private void CacheMoves(IEnumerable<Move> moves)// store legal moves in the cache for quick access when a destination position is selected
         {
             moveCache.Clear();
             foreach (Move move in moves)

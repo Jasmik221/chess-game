@@ -10,5 +10,14 @@ namespace ChessLogic
         public abstract Position FromPos { get; }
         public abstract Position ToPos { get; }
         public abstract void Execute(Board board);
+    
+    public virtual bool IsLegal(Board board)//Checks if the move is legal by executing it on a copy of the board and checking if the player is in check after the move
+        {
+            Player player = board[FromPos].Color;
+            Board boardCopy = board.Copy();
+            Execute(boardCopy);
+            return !boardCopy.IsInCheck(player);
+        }
     }
+
 }

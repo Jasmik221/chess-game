@@ -23,7 +23,7 @@ namespace ChessLogic
     Direction.SouthWest,
     Direction.SouthEast
         };
-       public King(Player color)
+        public King(Player color)
         {
             Color = color;
         }
@@ -57,6 +57,14 @@ namespace ChessLogic
             {
                 yield return new NormalMove(from, to);
             }
+        }
+        public override bool canCaptureKing(Position from, Board board)
+        {
+            return MovePositions(from, board).Any(pos =>
+            {
+                Piece piece = board[pos];
+                return piece != null && piece.Type == Piece_Type.King;
+            });
         }
     }
 }

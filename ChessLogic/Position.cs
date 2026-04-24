@@ -47,6 +47,7 @@ namespace ChessLogic
         {
             return !(left == right);
         }
+        // Define addition operator to move a position in a given direction
         public static Position operator +(Position position, Direction direction)
         {
             return new Position(position.Row + direction.RowDelta, position.Column + direction.ColumnDelta);
