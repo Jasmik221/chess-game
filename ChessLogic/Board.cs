@@ -20,7 +20,7 @@ namespace ChessLogic
             get { return this[pos.Row, pos.Column]; }
             set { this[pos.Row, pos.Column] = value; }
         }
-        public static Board Initital()
+        public static Board Initial()
         {
             Board board = new Board();
             board.AddStartPieces();

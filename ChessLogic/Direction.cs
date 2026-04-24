@@ -26,9 +26,9 @@ namespace ChessLogic
         {
             return new Direction(a.RowDelta + b.RowDelta, a.ColumnDelta + b.ColumnDelta);
         }
-        public static Direction operator *(int scalar, Direction direction)
+        public static Direction operator *(int scalar, Direction dirs)
         {
-            return new Direction(scalar * direction.RowDelta, scalar * direction.ColumnDelta);
+            return new Direction(scalar * dirs.RowDelta, scalar * dirs.ColumnDelta);
         }
     }
 }

@@ -3,6 +3,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Text;
+using System.Linq;
 
 namespace ChessLogic
 {
@@ -13,5 +14,30 @@ namespace ChessLogic
         public bool Has_Moved { get; set; } = false;
         public abstract Piece Copy();
 
+        public abstract IEnumerable<Move> GetMoves(Position from, Board board);
+        protected IEnumerable<Position> MovePositionsInDir(Position from, Board board, Direction dir)
+        {
+            for (Position pos = from + dir; Board.IsInside(pos); pos += dir)
+            {
+                if (board.isEmpty(pos))
+                {
+                    yield return pos;
+                    continue;
+                }
+
+                Piece piece = board[pos];
+
+                if (piece.Color != Color)
+                {
+                    yield return pos;
+                }
+
+                yield break;
+            }
+        }
+        protected IEnumerable<Position> MovePositionsInDir(Position from, Board board, Direction[] dirs)
+        {
+           return dirs.SelectMany(dir => MovePositionsInDir(from, board, dirs));
+        }
     }
 }
