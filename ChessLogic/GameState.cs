@@ -14,8 +14,7 @@ namespace ChessLogic
             Board = board;
             Current_Player = current_Player;
         }
-        public IEnumerable<Move> LegalMovesForPiece(Position pos)// Returns an empty list if the piece at the given position does not belong to
-                                                                 // the current player or if there is no piece at that position.
+        public IEnumerable<Move> LegalMovesForPiece(Position pos)
         {
             if (Board.isEmpty(pos) || Board[pos].Color != Current_Player)
             {
@@ -23,8 +22,7 @@ namespace ChessLogic
             }
 
             Piece piece = Board[pos];
-            IEnumerable<Move> moveCandidates = piece.GetMoves(pos, Board);//
-            return moveCandidates.Where(move => move.IsLegal(Board));
+            return piece.GetMoves(pos, Board);
         }
 
         public void MakeMove(Move move)// Executes the given move and updates the current player. Assumes that the move is legal.
@@ -52,7 +50,7 @@ namespace ChessLogic
                 }
                 else
                 {
-                    Result = Result.draw(FinishGameReason.StealeMate);
+                    Result = Result.draw(FinishGameReason.StaleMate);
                 }
             }
         }

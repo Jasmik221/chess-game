@@ -37,10 +37,9 @@ namespace ChessLogic
                 yield break;
             }
         }
-        protected IEnumerable<Position> MovePositionsInDir(Position from, Board board, Direction[] dirs)// This method is used to calculate the possible move positions
-                                                                                                        // for pieces that can move in multiple directions (like Queens).
+        protected IEnumerable<Position> MovePositionsInDir(Position from, Board board, Direction[] dirs)
         {
-            return dirs.SelectMany(dir => MovePositionsInDir(from, board, dirs));
+            return dirs.SelectMany(dir => MovePositionsInDir(from, board, dir));
         }
         public virtual bool canCaptureKing(Position from, Board board)
         {

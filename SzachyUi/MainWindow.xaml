@@ -13,24 +13,29 @@
 
     <Viewbox>
         <Grid x:Name="BoardGrid"
-          Width="600"
-          Height="600"
-          MouseDown="BoardGrid_MouseDown">
+              Width="600"
+              Height="600"
+              MouseDown="BoardGrid_MouseDown">
+
             <Grid.Background>
                 <ImageBrush ImageSource="Asset/Board.png"/>
             </Grid.Background>
 
             <UniformGrid x:Name="HighlightGrid"
-                     Rows="8"
-                     Columns="8">
+                         Rows="8"
+                         Columns="8"
+                         IsHitTestVisible="False">
             </UniformGrid>
 
             <UniformGrid x:Name="PieceGrid"
-                     Rows="8"
-                     Columns="8"
-                     RenderOptions.BitmapScalingMode="HighQuality">
+                         Rows="8"
+                         Columns="8"
+                         RenderOptions.BitmapScalingMode="HighQuality"
+                         IsHitTestVisible="False">
             </UniformGrid>
 
+            <ContentControl x:Name="MenuContainer"
+                            IsHitTestVisible="{Binding HasContent, RelativeSource={RelativeSource Self}}"/>
         </Grid>
     </Viewbox>
 

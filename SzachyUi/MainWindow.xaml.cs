@@ -1,24 +1,21 @@
-﻿using System.Text;
+﻿using System.Collections.Generic;
+using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Data;
-using System.Windows.Documents;
 using System.Windows.Input;
 using System.Windows.Media;
-using System.Windows.Media.Imaging;
-using System.Windows.Navigation;
 using System.Windows.Shapes;
 using ChessLogic;
-// class responsible for main window of the application, handling user interactions and displaying the chess board
+
 namespace SzachyUi
 {
-    
     public partial class MainWindow : Window
     {
         private readonly Image[,] pieceImages = new Image[8, 8];
-        private readonly Rectangle[,] highlights = new Rectangle[8, 8];// cache for legal moves from the selected position, mapping destination positions to their corresponding moves
-        private readonly Dictionary<Position, Move> moveCache = new Dictionary<Position, Move>();
+        private readonly Rectangle[,] highlights = new Rectangle[8, 8];
 
+        // maps destination square → move (so we know what to execute on click)
+        private readonly Dictionary<Position, Move> moveCache = new Dictionary<Position, Move>();
 
         private GameState gameState;
         private Position selectedPos = null;
@@ -27,12 +24,11 @@ namespace SzachyUi
         {
             InitializeComponent();
             InitializeBoard();
+
             gameState = new GameState(Board.Initial(), Player.White);
             DrawBoard(gameState.Board);
-            
-
-
         }
+
         private void InitializeBoard()
         {
             for (int row = 0; row < 8; row++)
@@ -41,18 +37,25 @@ namespace SzachyUi
                 {
                     Image pieceImage = new Image
                     {
-                        Stretch = Stretch.Uniform
+                        Stretch = Stretch.Uniform,
+                        IsHitTestVisible = false // clicks go to board, not images
                     };
 
                     pieceImages[row, col] = pieceImage;
-                    PieceGrid.Children.Add(pieceImage);// add piece image to the grid
+                    PieceGrid.Children.Add(pieceImage);
 
-                    Rectangle highlight = new Rectangle();// create highlight rectangle for legal move indication
+                    Rectangle highlight = new Rectangle
+                    {
+                        Fill = Brushes.Transparent,
+                        IsHitTestVisible = false
+                    };
+
                     highlights[row, col] = highlight;
                     HighlightGrid.Children.Add(highlight);
                 }
             }
         }
+
         private void DrawBoard(Board board)
         {
             for (int r = 0; r < 8; r++)
@@ -63,31 +66,40 @@ namespace SzachyUi
                     pieceImages[r, c].Source = Images.GetImage(piece);
                 }
             }
-
         }
+
         private void BoardGrid_MouseDown(object sender, MouseButtonEventArgs e)
         {
-            Point point =e.GetPosition(BoardGrid);
+            // ignore clicks when game over menu is visible
+            if (IsMenuOnScreen())
+            {
+                return;
+            }
+
+            Point point = e.GetPosition(BoardGrid);
             Position pos = ToSquarePosition(point);
 
             if (selectedPos == null)
             {
                 OnFromPositionSelected(pos);
-
             }
             else
             {
                 OnToPositionSelected(pos);
             }
         }
-        private Position ToSquarePosition(Point point)// convert mouse click coordinates to board position
+
+        // converts mouse position → board square
+        private Position ToSquarePosition(Point point)
         {
             double squareSize = BoardGrid.ActualWidth / 8;
             int row = (int)(point.Y / squareSize);
             int col = (int)(point.X / squareSize);
+
             return new Position(row, col);
         }
-        private void OnFromPositionSelected( Position pos)// handle selection of piece to move, checking for legal moves and highlighting them
+
+        private void OnFromPositionSelected(Position pos)
         {
             IEnumerable<Move> moves = gameState.LegalMovesForPiece(pos);
 
@@ -99,44 +111,91 @@ namespace SzachyUi
             }
         }
 
-        private void OnToPositionSelected(Position pos)// handle selection of destination position and executing the move
+        private void OnToPositionSelected(Position pos)
         {
             selectedPos = null;
             HideHighlights();
-            if(moveCache.TryGetValue(pos, out Move move))
+
+            // check if clicked square is a valid move
+            if (moveCache.TryGetValue(pos, out Move move))
             {
                 HandleMove(move);
             }
         }
 
-        private void HandleMove(Move move)// execute the move and update the board display
+        private void HandleMove(Move move)
         {
             gameState.MakeMove(move);
             DrawBoard(gameState.Board);
-        }
-        private void CacheMoves(IEnumerable<Move> moves)// store legal moves in the cache for quick access when a destination position is selected
-        {
-            moveCache.Clear();
-            foreach (Move move in moves)
+
+            // check if game ended after move
+            if (gameState.IsGameOver())
             {
-                moveCache[move.ToPos]= move;
+                ShowGameOver();
             }
         }
+
+        private void CacheMoves(IEnumerable<Move> moves)
+        {
+            moveCache.Clear();
+
+            foreach (Move move in moves)
+            {
+                moveCache[move.ToPos] = move;
+            }
+        }
+
         private void ShowHighlights()
         {
             Color color = Color.FromArgb(150, 125, 255, 125);
-            foreach(Position to in moveCache.Keys)
+
+            foreach (Position to in moveCache.Keys)
             {
                 highlights[to.Row, to.Column].Fill = new SolidColorBrush(color);
-            } 
+            }
         }
+
         private void HideHighlights()
         {
-            foreach(Position to in moveCache.Keys)
+            foreach (Position to in moveCache.Keys)
             {
                 highlights[to.Row, to.Column].Fill = Brushes.Transparent;
             }
+        }
 
-         }
+        private bool IsMenuOnScreen()
+        {
+            return MenuContainer.Content != null;
+        }
+
+        private void ShowGameOver()
+        {
+            GameOverMenu gameOverMenu = new GameOverMenu(gameState);
+            MenuContainer.Content = gameOverMenu;
+
+            // handle menu option (restart / exit)
+            gameOverMenu.OptionSelect += option =>
+            {
+                if (option == Option.Restart)
+                {
+                    MenuContainer.Content = null;
+                    RestartGame();
+                }
+                else
+                {
+                    Application.Current.Shutdown();
+                }
+            };
+        }
+
+        private void RestartGame()
+        {
+            HideHighlights();
+            moveCache.Clear();
+            selectedPos = null;
+
+            gameState = new GameState(Board.Initial(), Player.White);
+            DrawBoard(gameState.Board);
+        }
     }
 }

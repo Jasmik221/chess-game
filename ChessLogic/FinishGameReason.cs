@@ -7,8 +7,11 @@ namespace ChessLogic
     public enum FinishGameReason
     {
         CheckMate,
-        StealeMate,
-        
+        StaleMate,
+        FiftyMoveRule,
+        ThreefoldRepetition,
+        InsufficientMaterial,
+      
 
     }
 }
