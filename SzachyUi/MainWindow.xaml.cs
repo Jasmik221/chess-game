@@ -11,13 +11,19 @@ namespace SzachyUi
 {
     public partial class MainWindow : Window
     {
+        // UI representation of pieces on the board
         private readonly Image[,] pieceImages = new Image[8, 8];
+
+        // Highlight squares for possible moves
         private readonly Rectangle[,] highlights = new Rectangle[8, 8];
 
-        // maps destination square → move (so we know what to execute on click)
+        // Maps destination square → move (used to execute move on click)
         private readonly Dictionary<Position, Move> moveCache = new Dictionary<Position, Move>();
 
+        // Current game state (board + player turn)
         private GameState gameState;
+
+        // Currently selected square
         private Position selectedPos = null;
 
         public MainWindow()
@@ -29,6 +35,7 @@ namespace SzachyUi
             DrawBoard(gameState.Board);
         }
 
+        // Creates UI grid for pieces and highlights
         private void InitializeBoard()
         {
             for (int row = 0; row < 8; row++)
@@ -56,6 +63,7 @@ namespace SzachyUi
             }
         }
 
+        // Draws all pieces on the board
         private void DrawBoard(Board board)
         {
             for (int r = 0; r < 8; r++)
@@ -68,9 +76,10 @@ namespace SzachyUi
             }
         }
 
+        // Handles click on the board
         private void BoardGrid_MouseDown(object sender, MouseButtonEventArgs e)
         {
-            // ignore clicks when game over menu is visible
+            // Ignore clicks when menu is visible (promotion/game over)
             if (IsMenuOnScreen())
             {
                 return;
@@ -81,15 +90,17 @@ namespace SzachyUi
 
             if (selectedPos == null)
             {
+                // Select piece
                 OnFromPositionSelected(pos);
             }
             else
             {
+                // Try to move selected piece
                 OnToPositionSelected(pos);
             }
         }
 
-        // converts mouse position → board square
+        // Converts mouse position → board square coordinates
         private Position ToSquarePosition(Point point)
         {
             double squareSize = BoardGrid.ActualWidth / 8;
@@ -99,6 +110,7 @@ namespace SzachyUi
             return new Position(row, col);
         }
 
+        // Selects piece and shows possible moves
         private void OnFromPositionSelected(Position pos)
         {
             IEnumerable<Move> moves = gameState.LegalMovesForPiece(pos);
@@ -111,30 +123,67 @@ namespace SzachyUi
             }
         }
 
+        // Handles move selection (destination square)
         private void OnToPositionSelected(Position pos)
         {
             selectedPos = null;
             HideHighlights();
 
-            // check if clicked square is a valid move
+            // Check if clicked square is a valid move
             if (moveCache.TryGetValue(pos, out Move move))
             {
-                HandleMove(move);
+                MessageBox.Show("Move type: " + move.Type);
+
+                if (move.Type == MoveType.PawnPromotion)
+                {
+                    // Special handling for promotion
+                    HandlePromotion(move.FromPos, move.ToPos);
+                }
+                else
+                {
+                    // Normal move
+                    HandleMove(move);
+                }
             }
         }
 
+        // Handles pawn promotion UI and logic
+        private void HandlePromotion(Position from, Position to)
+        {
+            // Temporarily move pawn visually
+            pieceImages[to.Row, to.Column].Source =
+                Images.GetImage(gameState.Current_Player, Piece_Type.Pawn);
+
+            pieceImages[from.Row, from.Column].Source = null;
+
+            // Show promotion menu
+            PromotionMenu promMenu = new PromotionMenu(gameState.Current_Player);
+            MenuContainer.Content = promMenu;
+
+            // Handle selected promotion piece
+            promMenu.PieceSelected += type =>
+            {
+                MenuContainer.Content = null;
+
+                Move promMove = new PawnPromotion(from, to, type);
+                HandleMove(promMove);
+            };
+        }
+
+        // Executes move and updates board
         private void HandleMove(Move move)
         {
             gameState.MakeMove(move);
             DrawBoard(gameState.Board);
 
-            // check if game ended after move
+            // Check if game ended
             if (gameState.IsGameOver())
             {
                 ShowGameOver();
             }
         }
 
+        // Caches moves for quick lookup on click
         private void CacheMoves(IEnumerable<Move> moves)
         {
             moveCache.Clear();
@@ -145,6 +194,7 @@ namespace SzachyUi
             }
         }
 
+        // Highlights possible moves
         private void ShowHighlights()
         {
             Color color = Color.FromArgb(150, 125, 255, 125);
@@ -155,6 +205,7 @@ namespace SzachyUi
             }
         }
 
+        // Clears highlights
         private void HideHighlights()
         {
             foreach (Position to in moveCache.Keys)
@@ -163,17 +214,19 @@ namespace SzachyUi
             }
         }
 
+        // Checks if any menu is currently displayed
         private bool IsMenuOnScreen()
         {
             return MenuContainer.Content != null;
         }
 
+        // Shows game over screen
         private void ShowGameOver()
         {
             GameOverMenu gameOverMenu = new GameOverMenu(gameState);
             MenuContainer.Content = gameOverMenu;
 
-            // handle menu option (restart / exit)
+            // Handle restart or exit
             gameOverMenu.OptionSelect += option =>
             {
                 if (option == Option.Restart)
@@ -188,6 +241,7 @@ namespace SzachyUi
             };
         }
 
+        // Resets the game to initial state
         private void RestartGame()
         {
             HideHighlights();
