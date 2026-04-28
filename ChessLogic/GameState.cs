@@ -22,7 +22,17 @@ namespace ChessLogic
             }
 
             Piece piece = Board[pos];
-            return piece.GetMoves(pos, Board);
+            IEnumerable<Move> moveCandidates = piece.GetMoves(pos, Board);
+
+            return moveCandidates
+                .Where(move => !CapturesKing(move))
+                .Where(move => move.IsLegal(Board));
+        }
+
+        private bool CapturesKing(Move move)
+        {
+            Piece piece = Board[move.ToPos];
+            return piece != null && piece.Type == Piece_Type.King;
         }
 
         public void MakeMove(Move move)// Executes the given move and updates the current player. Assumes that the move is legal.
