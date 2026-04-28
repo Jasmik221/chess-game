@@ -132,7 +132,7 @@ namespace SzachyUi
             // Check if clicked square is a valid move
             if (moveCache.TryGetValue(pos, out Move move))
             {
-                MessageBox.Show("Move type: " + move.Type);
+              
 
                 if (move.Type == MoveType.PawnPromotion)
                 {
