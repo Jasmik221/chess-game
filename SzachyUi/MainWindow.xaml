@@ -9,7 +9,9 @@
         Width="600"
         Height="600"
         WindowStartupLocation="CenterScreen"
-        Background="#101010">
+        Background="#101010"
+        KeyDown="Window_KeyDown">
+    
 
     <Viewbox>
         <Grid x:Name="BoardGrid"

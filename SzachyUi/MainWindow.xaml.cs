@@ -244,12 +244,36 @@ namespace SzachyUi
         // Resets the game to initial state
         private void RestartGame()
         {
+            selectedPos = null;
             HideHighlights();
             moveCache.Clear();
             selectedPos = null;
 
             gameState = new GameState(Board.Initial(), Player.White);
             DrawBoard(gameState.Board);
+        }
+
+        private void Window_KeyDown(object sender, KeyEventArgs e)
+        {
+            if (!IsMenuOnScreen() && e.Key == Key.Escape)
+            {
+                ShowPauseRestartMenu();
+            }
+        }
+        private void ShowPauseRestartMenu()
+        {
+            PauseRestartMenu pauseMenu = new PauseRestartMenu();
+            MenuContainer.Content = pauseMenu;
+
+            pauseMenu.OptionSelected += option =>
+            {
+                MenuContainer.Content = null;
+
+                if (option == Option.Restart)
+                {
+                    RestartGame();
+                }
+            };
         }
     }
 }
