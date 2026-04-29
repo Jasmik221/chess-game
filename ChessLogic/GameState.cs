@@ -37,6 +37,7 @@ namespace ChessLogic
 
         public void MakeMove(Move move)// Executes the given move and updates the current player. Assumes that the move is legal.
         {
+            Board.SetPawnSkipPos(Current_Player, null);// null for only one chance to do EnPassant
             move.Execute(Board);
             Current_Player = Current_Player.Opponent();
             CheckForGameEnd();

@@ -10,6 +10,7 @@ namespace ChessLogic
         CastleKS,
         CastleQS,
         EnPassant,
-        PawnPromotion
+        PawnPromotion,
+        DoublePawn
     }
 }

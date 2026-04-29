@@ -1,8 +1,6 @@
 ﻿using ChessLogic;
 using System;
-using System.Collections;
 using System.Collections.Generic;
-using System.Text;
 using System.Linq;
 
 namespace ChessLogic
@@ -11,13 +9,17 @@ namespace ChessLogic
     {
         public abstract Piece_Type Type { get; }
         public abstract Player Color { get; }
+
+        // used for special moves like castling and double pawn move
         public bool Has_Moved { get; set; } = false;
+
         public abstract Piece Copy();
 
-        public abstract IEnumerable<Move> GetMoves(Position from, Board board);// This method is used to check if a piece can capture the opponent's king,
-                                                                               // which is important for determining check and checkmate conditions.
-        protected IEnumerable<Position> MovePositionsInDir(Position from, Board board, Direction dir)// This method is used to calculate the possible move positions
-                                                                                                     // for pieces that can move in straight lines (like Rooks, Bishops, and Queens).
+        // returns all raw moves for this piece
+        public abstract IEnumerable<Move> GetMoves(Position from, Board board);
+
+        // moves in one direction until blocked
+        protected IEnumerable<Position> MovePositionsInDir(Position from, Board board, Direction dir)
         {
             for (Position pos = from + dir; Board.IsInside(pos); pos += dir)
             {
@@ -29,6 +31,7 @@ namespace ChessLogic
 
                 Piece piece = board[pos];
 
+                // enemy piece can be captured, then stop
                 if (piece.Color != Color)
                 {
                     yield return pos;
@@ -37,18 +40,21 @@ namespace ChessLogic
                 yield break;
             }
         }
+
+        // combines moves from multiple directions
         protected IEnumerable<Position> MovePositionsInDir(Position from, Board board, Direction[] dirs)
         {
             return dirs.SelectMany(dir => MovePositionsInDir(from, board, dir));
         }
+
         public virtual bool canCaptureKing(Position from, Board board)
         {
-
+            // used for check detection
             return GetMoves(from, board).Any(move =>
             {
                 Piece piece = board[move.ToPos];
                 return piece != null && piece.Type == Piece_Type.King;
             });
-        } 
+        }
     }
 }

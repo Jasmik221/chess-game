@@ -1,35 +1,57 @@
 ﻿using ChessLogic;
 using System;
-using System.Collections;
 using System.Collections.Generic;
-using System.Text;
+using System.Linq;
 
 namespace ChessLogic
 {
     public class Board
     {
         private readonly Piece[,] pieces = new Piece[8, 8];
-        public Piece this[int row, int col]// indexer to access pieces on the board using row and column indices
+
+        // stores en passant square for each player (if available)
+        private readonly Dictionary<Player, Position> pawnskiPos = new Dictionary<Player, Position>
+        {
+            {Player.White, null },
+            {Player.Black, null  },
+        };
+
+        // access board like board[row, col]
+        public Piece this[int row, int col]
         {
             get { return pieces[row, col]; }
             set { pieces[row, col] = value; }
         }
 
-        public Piece this[Position pos]// indexer to access pieces on the board using a Position object, which encapsulates row and column information
+        // access board like board[pos]
+        public Piece this[Position pos]
         {
             get { return this[pos.Row, pos.Column]; }
             set { this[pos.Row, pos.Column] = value; }
         }
+
+        public Position GetPawmSkipPos(Player player)
+        {
+            return pawnskiPos[player];
+        }
+
+        public void SetPawnSkipPos(Player player, Position pos)
+        {
+            pawnskiPos[player] = pos;
+        }
+
         public static Board Initial()
         {
             Board board = new Board();
             board.AddStartPieces();
             return board;
         }
+
         public Board Copy()
         {
             Board copy = new Board();
 
+            // deep copy all pieces (used for move simulation)
             foreach (Position pos in PiecePositions())
             {
                 copy[pos] = this[pos].Copy();
@@ -37,8 +59,10 @@ namespace ChessLogic
 
             return copy;
         }
+
         private void AddStartPieces()
         {
+            // black pieces
             this[0, 0] = new Rook(Player.Black);
             this[0, 1] = new Knight(Player.Black);
             this[0, 2] = new Bishop(Player.Black);
@@ -48,6 +72,7 @@ namespace ChessLogic
             this[0, 6] = new Knight(Player.Black);
             this[0, 7] = new Rook(Player.Black);
 
+            // white pieces
             this[7, 0] = new Rook(Player.White);
             this[7, 1] = new Knight(Player.White);
             this[7, 2] = new Bishop(Player.White);
@@ -57,26 +82,27 @@ namespace ChessLogic
             this[7, 6] = new Knight(Player.White);
             this[7, 7] = new Rook(Player.White);
 
+            // pawns
             for (int i = 0; i < 8; i++)
             {
                 this[1, i] = new Pawn(Player.Black);
                 this[6, i] = new Pawn(Player.White);
             }
         }
+
         public static bool IsInside(Position pos)
         {
-            {
-                return pos.Row >= 0 && pos.Row < 8 && pos.Column >= 0 && pos.Column < 8;
-            }
-
-
+            return pos.Row >= 0 && pos.Row < 8 &&
+                   pos.Column >= 0 && pos.Column < 8;
         }
+
         public bool isEmpty(Position pos)
         {
-
             return this[pos] == null;
         }
-        public IEnumerable<Position> PiecePositions()// returns an enumerable collection of positions on the board that contain pieces
+
+        // all squares that contain any piece
+        public IEnumerable<Position> PiecePositions()
         {
             for (int r = 0; r < 8; r++)
             {
@@ -91,13 +117,16 @@ namespace ChessLogic
                 }
             }
         }
-        public IEnumerable<Position> PiecePositionsFor(Player player)// returns an enumerable collection of positions on the board that contain pieces belonging to the specified player
+
+        // positions of pieces belonging to given player
+        public IEnumerable<Position> PiecePositionsFor(Player player)
         {
             return PiecePositions().Where(pos => this[pos].Color == player);
         }
 
-        public bool IsInCheck(Player player)// checks if the specified player's king is in check by iterating through all opponent pieces and checking if any can capture the king
+        public bool IsInCheck(Player player)
         {
+            // check if any enemy piece can attack king
             return PiecePositionsFor(player.Opponent()).Any(pos =>
             {
                 Piece piece = this[pos];
