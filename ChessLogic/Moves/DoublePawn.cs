@@ -22,7 +22,7 @@ namespace ChessLogic
             skippedPos = new Position((from.Row + to.Row) / 2, from.Column);
         }
 
-        public override void Execute(Board board)
+        public override bool Execute(Board board)
         {
             Player player = board[FromPos].Color;
 
@@ -31,6 +31,8 @@ namespace ChessLogic
 
             // move pawn normally after setting en passant state
             new NormalMove(FromPos, ToPos).Execute(board);
+
+            return true;
         }
     }
 }

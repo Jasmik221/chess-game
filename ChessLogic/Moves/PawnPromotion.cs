@@ -38,7 +38,7 @@ namespace ChessLogic
             };
         }
 
-        public override void Execute(Board board)
+        public override bool Execute(Board board)
         {
             // Get the pawn from starting position
             Piece pawn = board[FromPos];
@@ -51,6 +51,7 @@ namespace ChessLogic
 
             // Place the promoted piece on target square
             board[ToPos] = promotionPiece;
+            return true;
         }
     }
 }

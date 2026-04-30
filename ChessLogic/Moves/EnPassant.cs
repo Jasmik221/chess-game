@@ -23,13 +23,15 @@ namespace ChessLogic
             capturePos = new Position(from.Row, to.Column);
         }
 
-        public override void Execute(Board board)
+        public override bool Execute(Board board)
         {
             // move pawn diagonally as usual
             new NormalMove(FromPos, ToPos).Execute(board);
 
             // remove captured pawn from its original square
             board[capturePos] = null;
+
+            return true;
         }
     }
 }

@@ -16,12 +16,15 @@ namespace ChessLogic
             ToPos = to;
         }
 
-        public override void Execute(Board board)
+        public override bool Execute(Board board)
         {
             Piece piece = board[FromPos];
+            bool capture = !board.isEmpty(ToPos);
             board[ToPos] = piece;
             board[FromPos] = null;
             piece.Has_Moved = true;
+
+            return capture || piece.Type == Piece_Type.Pawn;
 
         }
     }

@@ -16,6 +16,8 @@ namespace ChessLogic
         // result of the game; null means game is still ongoing
         public Result Result { get; private set; } = null;
 
+        private int noCaptureOrPawnMoveCount = 0; // counts moves without captures or pawn moves (for 50-move rule)
+
         // constructor sets initial board and starting player
         public GameState(Board board, Player current_Player)
         {
@@ -57,6 +59,16 @@ namespace ChessLogic
         {
             // reset en passant possibility (valid only one move)
             Board.SetPawnSkipPos(Current_Player, null);
+            bool captureOrPawnMove = move.Execute(Board);
+            if (captureOrPawnMove)
+            {
+                noCaptureOrPawnMoveCount = 0; // reset counter if move was capture or pawn move
+            }
+            else
+            {
+                noCaptureOrPawnMoveCount++; // increment counter otherwise
+
+            }
 
             // apply move on board
             move.Execute(Board);
@@ -105,12 +117,21 @@ namespace ChessLogic
                 // draw because checkmate is impossible
                 Result = Result.draw(FinishGameReason.InsufficientMaterial);
             }
+            else if (FiftyMoveRule())
+            {
+                Result = Result.draw(FinishGameReason.FiftyMoveRule);
+            }
         }
 
         // returns true if game is finished
         public bool IsGameOver()
         {
             return Result != null;
+        }
+
+        private bool FiftyMoveRule()
+        {
+            return noCaptureOrPawnMoveCount >= 100; // 50 moves for each player = 100 half-moves
         }
     }
 }

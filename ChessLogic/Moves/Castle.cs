@@ -37,13 +37,15 @@ namespace ChessLogic
             }
         }
 
-        public override void Execute(Board board)
+        public override bool Execute(Board board)
         {
             // move king first
             new NormalMove(FromPos, ToPos).Execute(board);
 
             // then move rook
+         
             new NormalMove(rookFromPos, rookToPos).Execute(board);
+            return false;
         }
 
         public override bool IsLegal(Board board)

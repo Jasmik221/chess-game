@@ -9,7 +9,7 @@ namespace ChessLogic
         public abstract MoveType Type { get; }
         public abstract Position FromPos { get; }
         public abstract Position ToPos { get; }
-        public abstract void Execute(Board board);
+        public abstract bool Execute(Board board);
     
     public virtual bool IsLegal(Board board)//Checks if the move is legal by executing it on a copy of the board and checking if the player is in check after the move
         {
