@@ -12,8 +12,6 @@
     <None Remove="Asset\BishopB.png" />
     <None Remove="Asset\BishopW.png" />
     <None Remove="Asset\Board.png" />
-    <None Remove="Asset\CursorB.cur" />
-    <None Remove="Asset\CursorW.cur" />
     <None Remove="Asset\icon.ico" />
     <None Remove="Asset\KingB.png" />
     <None Remove="Asset\KingW.png" />
@@ -35,8 +33,6 @@
     <Resource Include="Asset\BishopB.png" />
     <Resource Include="Asset\BishopW.png" />
     <Resource Include="Asset\Board.png" />
-    <Resource Include="Asset\CursorB.cur" />
-    <Resource Include="Asset\CursorW.cur" />
     <Resource Include="Asset\KingB.png" />
     <Resource Include="Asset\KingW.png" />
     <Resource Include="Asset\KnightB.png" />

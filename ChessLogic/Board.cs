@@ -30,17 +30,17 @@ namespace ChessLogic
             set { this[pos.Row, pos.Column] = value; }
         }
 
-        public Position GetPawmSkipPos(Player player)
+        public Position GetPawmSkipPos(Player player)// returns en passant square for given player (if available)
         {
             return pawnskiPos[player];
         }
 
-        public void SetPawnSkipPos(Player player, Position pos)
+        public void SetPawnSkipPos(Player player, Position pos)// sets en passant square for given player
         {
             pawnskiPos[player] = pos;
         }
 
-        public static Board Initial()
+        public static Board Initial()// creates initial board setup with pieces in starting positions
         {
             Board board = new Board();
             board.AddStartPieces();
@@ -102,7 +102,7 @@ namespace ChessLogic
         }
 
         // all squares that contain any piece
-        public IEnumerable<Position> PiecePositions()
+        public IEnumerable<Position> PiecePositions()// used for iterating over pieces on the board
         {
             for (int r = 0; r < 8; r++)
             {
@@ -132,6 +132,38 @@ namespace ChessLogic
                 Piece piece = this[pos];
                 return piece.canCaptureKing(pos, this);
             });
+        }
+        public Counting CountPieces()// Counts how many pieces of each type each player has on the board (used for insufficient material detection)
+        {
+            Counting counting = new Counting();
+            foreach (Position pos in PiecePositions())
+            {
+                Piece piece = this[pos];
+                counting.Increment(piece.Color, piece.Type);
+            }
+            return counting;
+        }
+        public bool InsufficientMaterial()// checks if game ended due to insufficient material (no checkmate possible)
+        {
+            Counting counting = CountPieces();
+            // king vs king
+            if (counting.TotalCount == 2)
+            {
+                return true;
+            }
+            // king + bishop vs king
+            if (counting.TotalCount == 3 &&
+                (counting.White(Piece_Type.Bishop) == 1 || counting.Black(Piece_Type.Bishop) == 1))
+            {
+                return true;
+            }
+            // king + knight vs king
+            if (counting.TotalCount == 3 &&
+                (counting.White(Piece_Type.Knight) == 1 || counting.Black(Piece_Type.Knight) == 1))
+            {
+                return true;
+            }
+            return false;
         }
     }
 }
