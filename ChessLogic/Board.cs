@@ -51,11 +51,13 @@ namespace ChessLogic
         {
             Board copy = new Board();
 
-            // deep copy all pieces (used for move simulation)
             foreach (Position pos in PiecePositions())
             {
                 copy[pos] = this[pos].Copy();
             }
+
+            copy.SetPawnSkipPos(Player.White, GetPawnSkipPos(Player.White));
+            copy.SetPawnSkipPos(Player.Black, GetPawnSkipPos(Player.Black));
 
             return copy;
         }

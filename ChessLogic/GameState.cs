@@ -1,37 +1,40 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Text;
 using System.Linq;
 
 namespace ChessLogic
 {
     public class GameState
     {
-        // holds current board state (positions of all pieces)
+        // Holds current board state.
         public Board Board { get; }
 
-        // player whose turn it currently is
+        // Player whose turn it currently is.
         public Player CurrentPlayer { get; private set; }
 
-        // result of the game; null means game is still ongoing
+        // Null means game is still ongoing.
         public Result Result { get; private set; } = null;
 
-        private int noCaptureOrPawnMoveCount = 0; // counts moves without captures or pawn moves (for 50-move rule)
-        private string stateString; // string representation of current state (for threefold repetition)
-        private readonly Dictionary<string, int> stateHistory = new Dictionary<string, int>(); // tracks occurrences of each state
-        // constructor sets initial board and starting player
-        public GameState(Board board, Player current_Player)
+        // Counts half-moves without captures or pawn moves.
+        private int noCaptureOrPawnMoveCount = 0;
+
+        // Current position representation used for threefold repetition.
+        private string stateString;
+
+        // Tracks how many times each position occurred.
+        private readonly Dictionary<string, int> stateHistory = new Dictionary<string, int>();
+
+        public GameState(Board board, Player currentPlayer)
         {
             Board = board;
-            CurrentPlayer = current_Player;
+            CurrentPlayer = currentPlayer;
+
             stateString = new StateString(CurrentPlayer, Board).ToString();
             stateHistory[stateString] = 1;
         }
 
-        // returns all legal moves for a piece at given position
         public IEnumerable<Move> LegalMovesForPiece(Position pos)
         {
-            // if square is empty or piece belongs to opponent → no moves
             if (Board.IsEmpty(pos) || Board[pos].Color != CurrentPlayer)
             {
                 return Enumerable.Empty<Move>();
@@ -39,27 +42,24 @@ namespace ChessLogic
 
             Piece piece = Board[pos];
 
-            // generate all possible moves for this piece
-            IEnumerable<Move> moveCandidates = piece.GetMoves(pos, Board);
-
-            // filter:
-            // - remove moves that "capture" king (not allowed)
-            // - remove moves that are illegal (e.g. leave king in check)
-            return moveCandidates
+            return piece.GetMoves(pos, Board)
                 .Where(move => !CapturesKing(move))
                 .Where(move => move.IsLegal(Board));
         }
 
-        // checks if move tries to capture a king (should never happen)
         private bool CapturesKing(Move move)
         {
             Piece piece = Board[move.ToPos];
             return piece != null && piece.Type == PieceType.King;
         }
 
-        // executes move and switches player
         public void MakeMove(Move move)
         {
+            if (CapturesKing(move) || !move.IsLegal(Board))
+            {
+                throw new InvalidOperationException("Illegal move.");
+            }
+
             Board.SetPawnSkipPos(CurrentPlayer, null);
 
             bool captureOrPawnMove = move.Execute(Board);
@@ -67,6 +67,8 @@ namespace ChessLogic
             if (captureOrPawnMove)
             {
                 noCaptureOrPawnMoveCount = 0;
+
+                // Previous positions cannot repeat after a capture or pawn move.
                 stateHistory.Clear();
             }
             else
@@ -77,45 +79,38 @@ namespace ChessLogic
             CurrentPlayer = CurrentPlayer.Opponent();
 
             UpdateStateString();
-
             CheckForGameEnd();
         }
 
-        // returns all legal moves for given player
         public IEnumerable<Move> AllLegalMovesFor(Player player)
         {
-            // get all positions of player's pieces and generate moves
-            IEnumerable<Move> moveCandiates = Board.PiecePositionsFor(player).SelectMany(pos =>
-            {
-                Piece piece = Board[pos];
-                return piece.GetMoves(pos, Board);
-            });
+            IEnumerable<Move> moveCandidates = Board.PiecePositionsFor(player)
+                .SelectMany(pos =>
+                {
+                    Piece piece = Board[pos];
+                    return piece.GetMoves(pos, Board);
+                });
 
-            // keep only legal moves
-            return moveCandiates.Where(move => move.IsLegal(Board));
+            return moveCandidates
+                .Where(move => !CapturesKing(move))
+                .Where(move => move.IsLegal(Board));
         }
 
-        // checks if game ended (checkmate, stalemate, insufficient material)
         private void CheckForGameEnd()
         {
-            // no legal moves available
             if (!AllLegalMovesFor(CurrentPlayer).Any())
             {
                 if (Board.IsInCheck(CurrentPlayer))
                 {
-                    // player is in check and cannot move → checkmate
                     Result = Result.Win(CurrentPlayer.Opponent());
                 }
                 else
                 {
-                    // no check but no moves → stalemate (draw)
                     Result = Result.Draw(FinishGameReason.StaleMate);
                 }
             }
-            // game can continue but no mating material exists
             else if (Board.InsufficientMaterial())
             {
-                // draw because checkmate is impossible
                 Result = Result.Draw(FinishGameReason.InsufficientMaterial);
             }
             else if (FiftyMoveRule())
@@ -128,7 +123,6 @@ namespace ChessLogic
             }
         }
 
-        // returns true if game is finished
         public bool IsGameOver()
         {
             return Result != null;
@@ -136,14 +130,15 @@ namespace ChessLogic
 
         private bool FiftyMoveRule()
         {
-            return noCaptureOrPawnMoveCount >= 100; // 50 moves for each player = 100 half-moves
+            // 50 moves for each player = 100 half-moves.
+            return noCaptureOrPawnMoveCount >= 100;
         }
 
-        private void UpdateStateString()// This method updates the string representation of the current game state after each move. It generates a new state string based on the current player and board configuration, and updates the state history to track how many times this state has occurred. This is essential for detecting threefold repetition.
+        private void UpdateStateString()
         {
             stateString = new StateString(CurrentPlayer, Board).ToString();
 
-            if (!stateHistory.ContainsKey(stateString))// If this state has not been seen before, add it to the history with a count of 1. Otherwise, increment the count for this state.
+            if (!stateHistory.ContainsKey(stateString))
             {
                 stateHistory[stateString] = 1;
             }
@@ -153,7 +148,7 @@ namespace ChessLogic
             }
         }
 
-        private bool ThreefoldRepetition()// This method checks if the current game state has occurred three or more times in the history. If it has, it returns true, indicating that the threefold repetition rule applies and the game should be declared a draw.
+        private bool ThreefoldRepetition()
         {
             return stateHistory[stateString] >= 3;
         }
