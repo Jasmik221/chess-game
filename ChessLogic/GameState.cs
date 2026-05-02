@@ -17,12 +17,15 @@ namespace ChessLogic
         public Result Result { get; private set; } = null;
 
         private int noCaptureOrPawnMoveCount = 0; // counts moves without captures or pawn moves (for 50-move rule)
-
+        private string stateString; // string representation of current state (for threefold repetition)
+        private readonly Dictionary<string, int> stateHistory = new Dictionary<string, int>(); // tracks occurrences of each state
         // constructor sets initial board and starting player
         public GameState(Board board, Player current_Player)
         {
             Board = board;
             Current_Player = current_Player;
+            stateString = new StateString(Current_Player, Board).ToString();
+            stateHistory[stateString] = 1;
         }
 
         // returns all legal moves for a piece at given position
@@ -57,26 +60,24 @@ namespace ChessLogic
         // executes move and switches player
         public void MakeMove(Move move)
         {
-            // reset en passant possibility (valid only one move)
             Board.SetPawnSkipPos(Current_Player, null);
+
             bool captureOrPawnMove = move.Execute(Board);
+
             if (captureOrPawnMove)
             {
-                noCaptureOrPawnMoveCount = 0; // reset counter if move was capture or pawn move
+                noCaptureOrPawnMoveCount = 0;
+                stateHistory.Clear();
             }
             else
             {
-                noCaptureOrPawnMoveCount++; // increment counter otherwise
-
+                noCaptureOrPawnMoveCount++;
             }
 
-            // apply move on board
-            move.Execute(Board);
-
-            // change turn to opponent
             Current_Player = Current_Player.Opponent();
 
-            // check if game ended after this move
+            UpdateStateString();
+
             CheckForGameEnd();
         }
 
@@ -121,6 +122,10 @@ namespace ChessLogic
             {
                 Result = Result.draw(FinishGameReason.FiftyMoveRule);
             }
+            else if (ThreefoldRepetition())
+            {
+                Result = Result.draw(FinishGameReason.ThreefoldRepetition);
+            }
         }
 
         // returns true if game is finished
@@ -132,6 +137,25 @@ namespace ChessLogic
         private bool FiftyMoveRule()
         {
             return noCaptureOrPawnMoveCount >= 100; // 50 moves for each player = 100 half-moves
+        }
+
+        private void UpdateStateString()// This method updates the string representation of the current game state after each move. It generates a new state string based on the current player and board configuration, and updates the state history to track how many times this state has occurred. This is essential for detecting threefold repetition.
+        {
+            stateString = new StateString(Current_Player, Board).ToString();
+
+            if (!stateHistory.ContainsKey(stateString))// If this state has not been seen before, add it to the history with a count of 1. Otherwise, increment the count for this state.
+            {
+                stateHistory[stateString] = 1;
+            }
+            else
+            {
+                stateHistory[stateString]++;
+            }
+        }
+
+        private bool ThreefoldRepetition()// This method checks if the current game state has occurred three or more times in the history. If it has, it returns true, indicating that the threefold repetition rule applies and the game should be declared a draw.
+        {
+            return stateHistory[stateString] >= 3;
         }
     }
 }
