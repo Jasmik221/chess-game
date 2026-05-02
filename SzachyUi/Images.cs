@@ -8,24 +8,24 @@ namespace SzachyUi
 {
     public static class Images
     {
-        private static readonly Dictionary<Piece_Type, ImageSource> whiteSources = new()
+        private static readonly Dictionary<PieceType, ImageSource> whiteSources = new()
         {
-            { Piece_Type.Pawn,   LoadImage("Asset/PawnW.png") },
-            { Piece_Type.Bishop, LoadImage("Asset/BishopW.png") },
-            { Piece_Type.Knight, LoadImage("Asset/KnightW.png") },
-            { Piece_Type.Rook,   LoadImage("Asset/RookW.png") },
-            { Piece_Type.Queen,  LoadImage("Asset/QueenW.png") },
-            { Piece_Type.King,   LoadImage("Asset/KingW.png") }
+            { PieceType.Pawn,   LoadImage("Asset/PawnW.png") },
+            { PieceType.Bishop, LoadImage("Asset/BishopW.png") },
+            { PieceType.Knight, LoadImage("Asset/KnightW.png") },
+            { PieceType.Rook,   LoadImage("Asset/RookW.png") },
+            { PieceType.Queen,  LoadImage("Asset/QueenW.png") },
+            { PieceType.King,   LoadImage("Asset/KingW.png") }
         };
 
-        private static readonly Dictionary<Piece_Type, ImageSource> blackSources = new()
+        private static readonly Dictionary<PieceType, ImageSource> blackSources = new()
         {
-            { Piece_Type.Pawn,   LoadImage("Asset/PawnB.png") },
-            { Piece_Type.Bishop, LoadImage("Asset/BishopB.png") },
-            { Piece_Type.Knight, LoadImage("Asset/KnightB.png") },
-            { Piece_Type.Rook,   LoadImage("Asset/RookB.png") },
-            { Piece_Type.Queen,  LoadImage("Asset/QueenB.png") },
-            { Piece_Type.King,   LoadImage("Asset/KingB.png") }
+            { PieceType.Pawn,   LoadImage("Asset/PawnB.png") },
+            { PieceType.Bishop, LoadImage("Asset/BishopB.png") },
+            { PieceType.Knight, LoadImage("Asset/KnightB.png") },
+            { PieceType.Rook,   LoadImage("Asset/RookB.png") },
+            { PieceType.Queen,  LoadImage("Asset/QueenB.png") },
+            { PieceType.King,   LoadImage("Asset/KingB.png") }
         };
         //loads image from file path
         private static ImageSource LoadImage(string filePath)
@@ -43,7 +43,7 @@ namespace SzachyUi
             return GetImage(piece.Color, piece.Type);
         }
         //returns image source for given color and piece type
-        public static ImageSource GetImage(Player color, Piece_Type type)
+        public static ImageSource GetImage(Player color, PieceType type)
         {
             return color switch
             {

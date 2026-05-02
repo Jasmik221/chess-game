@@ -152,12 +152,12 @@ namespace SzachyUi
         {
             // Temporarily move pawn visually
             pieceImages[to.Row, to.Column].Source =
-                Images.GetImage(gameState.Current_Player, Piece_Type.Pawn);
+                Images.GetImage(gameState.CurrentPlayer, PieceType.Pawn);
 
             pieceImages[from.Row, from.Column].Source = null;
 
             // Show promotion menu
-            PromotionMenu promMenu = new PromotionMenu(gameState.Current_Player);
+            PromotionMenu promMenu = new PromotionMenu(gameState.CurrentPlayer);
             MenuContainer.Content = promMenu;
 
             // Handle selected promotion piece

@@ -31,12 +31,12 @@ namespace ChessLogic
         {
             char c = piece.Type switch
             {
-                Piece_Type.Pawn => 'P',
-                Piece_Type.Knight => 'N',
-                Piece_Type.Bishop => 'B',
-                Piece_Type.Rook => 'R',
-                Piece_Type.Queen => 'Q',
-                Piece_Type.King => 'K',
+                PieceType.Pawn => 'P',
+                PieceType.Knight => 'N',
+                PieceType.Bishop => 'B',
+                PieceType.Rook => 'R',
+                PieceType.Queen => 'Q',
+                PieceType.King => 'K',
                 _ => throw new ArgumentException("Invalid piece type")
             };
             return piece.Color == Player.White ? c : char.ToLower(c);
@@ -111,7 +111,7 @@ namespace ChessLogic
                 sb.Append('-');
                 return;
             }
-            Position pos = board.GetPawmSkipPos(currentPlayer.Opponent());
+            Position pos = board.GetPawnSkipPos(currentPlayer.Opponent());
             char file = (char)('a' + pos.Column);
             int rank = 8- pos.Row;
             sb.Append(file);

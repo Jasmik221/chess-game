@@ -19,36 +19,36 @@ namespace SzachyUi
     /// </summary>
     public partial class PromotionMenu : UserControl
     {
-        public event Action<Piece_Type> PieceSelected;
+        public event Action<PieceType> PieceSelected;
 
         public PromotionMenu(Player player)
         {
             InitializeComponent();
 
-            QueenImg.Source = Images.GetImage(player, Piece_Type.Queen);
-            BishopImg.Source = Images.GetImage(player, Piece_Type.Bishop);
-            RookImg.Source = Images.GetImage(player, Piece_Type.Rook);
-            KnightImg.Source = Images.GetImage(player, Piece_Type.Knight);
+            QueenImg.Source = Images.GetImage(player, PieceType.Queen);
+            BishopImg.Source = Images.GetImage(player, PieceType.Bishop);
+            RookImg.Source = Images.GetImage(player, PieceType.Rook);
+            KnightImg.Source = Images.GetImage(player, PieceType.Knight);
         }
 
         private void QueenImg_MouseDown(object sender, MouseButtonEventArgs e)
         {
-            PieceSelected?.Invoke(Piece_Type.Queen);
+            PieceSelected?.Invoke(PieceType.Queen);
         }
 
         private void BishopImg_MouseDown(object sender, MouseButtonEventArgs e)
         {
-            PieceSelected?.Invoke(Piece_Type.Bishop);
+            PieceSelected?.Invoke(PieceType.Bishop);
         }
 
         private void RookImg_MouseDown(object sender, MouseButtonEventArgs e)
         {
-            PieceSelected?.Invoke(Piece_Type.Rook);
+            PieceSelected?.Invoke(PieceType.Rook);
         }
 
         private void KnightImg_MouseDown(object sender, MouseButtonEventArgs e)
         {
-            PieceSelected?.Invoke(Piece_Type.Knight);
+            PieceSelected?.Invoke(PieceType.Knight);
         }
     }
 }

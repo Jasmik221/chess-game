@@ -11,7 +11,7 @@ namespace ChessLogic
         public Board Board { get; }
 
         // player whose turn it currently is
-        public Player Current_Player { get; private set; }
+        public Player CurrentPlayer { get; private set; }
 
         // result of the game; null means game is still ongoing
         public Result Result { get; private set; } = null;
@@ -23,8 +23,8 @@ namespace ChessLogic
         public GameState(Board board, Player current_Player)
         {
             Board = board;
-            Current_Player = current_Player;
-            stateString = new StateString(Current_Player, Board).ToString();
+            CurrentPlayer = current_Player;
+            stateString = new StateString(CurrentPlayer, Board).ToString();
             stateHistory[stateString] = 1;
         }
 
@@ -32,7 +32,7 @@ namespace ChessLogic
         public IEnumerable<Move> LegalMovesForPiece(Position pos)
         {
             // if square is empty or piece belongs to opponent → no moves
-            if (Board.isEmpty(pos) || Board[pos].Color != Current_Player)
+            if (Board.IsEmpty(pos) || Board[pos].Color != CurrentPlayer)
             {
                 return Enumerable.Empty<Move>();
             }
@@ -54,13 +54,13 @@ namespace ChessLogic
         private bool CapturesKing(Move move)
         {
             Piece piece = Board[move.ToPos];
-            return piece != null && piece.Type == Piece_Type.King;
+            return piece != null && piece.Type == PieceType.King;
         }
 
         // executes move and switches player
         public void MakeMove(Move move)
         {
-            Board.SetPawnSkipPos(Current_Player, null);
+            Board.SetPawnSkipPos(CurrentPlayer, null);
 
             bool captureOrPawnMove = move.Execute(Board);
 
@@ -74,7 +74,7 @@ namespace ChessLogic
                 noCaptureOrPawnMoveCount++;
             }
 
-            Current_Player = Current_Player.Opponent();
+            CurrentPlayer = CurrentPlayer.Opponent();
 
             UpdateStateString();
 
@@ -99,32 +99,32 @@ namespace ChessLogic
         private void CheckForGameEnd()
         {
             // no legal moves available
-            if (!AllLegalMovesFor(Current_Player).Any())
+            if (!AllLegalMovesFor(CurrentPlayer).Any())
             {
-                if (Board.IsInCheck(Current_Player))
+                if (Board.IsInCheck(CurrentPlayer))
                 {
                     // player is in check and cannot move → checkmate
-                    Result = Result.Win(Current_Player.Opponent());
+                    Result = Result.Win(CurrentPlayer.Opponent());
                 }
                 else
                 {
                     // no check but no moves → stalemate (draw)
-                    Result = Result.draw(FinishGameReason.StaleMate);
+                    Result = Result.Draw(FinishGameReason.StaleMate);
                 }
             }
             // game can continue but no mating material exists
             else if (Board.InsufficientMaterial())
             {
                 // draw because checkmate is impossible
-                Result = Result.draw(FinishGameReason.InsufficientMaterial);
+                Result = Result.Draw(FinishGameReason.InsufficientMaterial);
             }
             else if (FiftyMoveRule())
             {
-                Result = Result.draw(FinishGameReason.FiftyMoveRule);
+                Result = Result.Draw(FinishGameReason.FiftyMoveRule);
             }
             else if (ThreefoldRepetition())
             {
-                Result = Result.draw(FinishGameReason.ThreefoldRepetition);
+                Result = Result.Draw(FinishGameReason.ThreefoldRepetition);
             }
         }
 
@@ -141,7 +141,7 @@ namespace ChessLogic
 
         private void UpdateStateString()// This method updates the string representation of the current game state after each move. It generates a new state string based on the current player and board configuration, and updates the state history to track how many times this state has occurred. This is essential for detecting threefold repetition.
         {
-            stateString = new StateString(Current_Player, Board).ToString();
+            stateString = new StateString(CurrentPlayer, Board).ToString();
 
             if (!stateHistory.ContainsKey(stateString))// If this state has not been seen before, add it to the history with a count of 1. Otherwise, increment the count for this state.
             {

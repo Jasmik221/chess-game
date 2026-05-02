@@ -9,7 +9,7 @@ namespace ChessLogic
     internal class Knight : Piece
 
     {
-        public override Piece_Type Type => Piece_Type.Knight;
+        public override PieceType Type => PieceType.Knight;
         public override Player Color { get; }
         public Knight(Player color)
         {
@@ -18,7 +18,7 @@ namespace ChessLogic
         public override Piece Copy()
         {
             Knight copy = new Knight(Color);
-            copy.Has_Moved = Has_Moved;
+            copy.HasMoved = HasMoved;
             return copy;
         }
 
@@ -38,7 +38,7 @@ namespace ChessLogic
         {
             return PotentialToPositions(from).Where(pos =>
                 Board.IsInside(pos) &&
-                (board.isEmpty(pos) || board[pos].Color != Color)
+                (board.IsEmpty(pos) || board[pos].Color != Color)
             );
         }
 

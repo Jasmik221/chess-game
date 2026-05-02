@@ -8,7 +8,7 @@ namespace ChessLogic
     internal class Rook : Piece
 
     {
-        public override Piece_Type Type => Piece_Type.Rook;
+        public override PieceType Type => PieceType.Rook;
         public override Player Color { get; }
 
         private static readonly Direction[] dirs = new Direction[] { Direction.North, Direction.East, Direction.South, Direction.West };
@@ -19,7 +19,7 @@ namespace ChessLogic
         public override Piece Copy()
         {
             Rook copy = new Rook(Color);
-            copy.Has_Moved = Has_Moved;
+            copy.HasMoved = HasMoved;
             return copy;
         }
         public override IEnumerable<Move> GetMoves(Position from, Board board)

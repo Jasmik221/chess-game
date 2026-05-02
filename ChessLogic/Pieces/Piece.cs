@@ -7,11 +7,11 @@ namespace ChessLogic
 {
     public abstract class Piece
     {
-        public abstract Piece_Type Type { get; }
+        public abstract PieceType Type { get; }
         public abstract Player Color { get; }
 
         // used for special moves like castling and double pawn move
-        public bool Has_Moved { get; set; } = false;
+        public bool HasMoved { get; set; } = false;
 
         public abstract Piece Copy();
 
@@ -23,7 +23,7 @@ namespace ChessLogic
         {
             for (Position pos = from + dir; Board.IsInside(pos); pos += dir)
             {
-                if (board.isEmpty(pos))
+                if (board.IsEmpty(pos))
                 {
                     yield return pos;
                     continue;
@@ -53,7 +53,7 @@ namespace ChessLogic
             return GetMoves(from, board).Any(move =>
             {
                 Piece piece = board[move.ToPos];
-                return piece != null && piece.Type == Piece_Type.King;
+                return piece != null && piece.Type == PieceType.King;
             });
         }
     }

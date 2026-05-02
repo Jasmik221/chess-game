@@ -9,7 +9,7 @@ namespace ChessLogic
     internal class Queen : Piece
 
     {
-        public override Piece_Type Type => Piece_Type.Queen;
+        public override PieceType Type => PieceType.Queen;
         public override Player Color { get; }
         private static readonly Direction[] dirs = new Direction[] { Direction.North, Direction.East, Direction.South, Direction.West, Direction.NorthEast, 
             Direction.SouthEast, Direction.SouthWest, Direction.NorthWest };
@@ -20,7 +20,7 @@ namespace ChessLogic
         public override Piece Copy()
         {
             Queen copy = new Queen(Color);
-            copy.Has_Moved = Has_Moved;
+            copy.HasMoved = HasMoved;
             return copy;
         }
         public override IEnumerable<Move> GetMoves(Position from, Board board)

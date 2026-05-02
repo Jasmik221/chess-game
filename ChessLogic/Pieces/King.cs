@@ -7,7 +7,7 @@ namespace ChessLogic
 {
     internal class King : Piece
     {
-        public override Piece_Type Type => Piece_Type.King;
+        public override PieceType Type => PieceType.King;
         public override Player Color { get; }
 
         // all 8 directions king can move
@@ -31,25 +31,25 @@ namespace ChessLogic
         // check if there is a rook in given position that hasn't moved yet
         private static bool IsRookmove(Position pos, Board board)
         {
-            if (board.isEmpty(pos))
+            if (board.IsEmpty(pos))
             {
                 return false;
             }
 
             Piece piece = board[pos];
-            return piece.Type == Piece_Type.Rook && !piece.Has_Moved;
+            return piece.Type == PieceType.Rook && !piece.HasMoved;
         }
 
         // check if all squares between king and rook are empty
         private static bool AllEpmty(IEnumerable<Position> positions, Board board)
         {
-            return positions.All(pos => board.isEmpty(pos));
+            return positions.All(pos => board.IsEmpty(pos));
         }
 
         // king side castling (short castle)
         private bool CanCastleKs(Position from, Board board)
         {
-            if (Has_Moved)
+            if (HasMoved)
             {
                 return false;
             }
@@ -68,7 +68,7 @@ namespace ChessLogic
         // queen side castling (long castle)
         private bool CanCastleQs(Position from, Board board)
         {
-            if (Has_Moved)
+            if (HasMoved)
             {
                 return false;
             }
@@ -88,7 +88,7 @@ namespace ChessLogic
         public override Piece Copy()
         {
             King copy = new King(Color);
-            copy.Has_Moved = Has_Moved;
+            copy.HasMoved = HasMoved;
             return copy;
         }
 
@@ -105,7 +105,7 @@ namespace ChessLogic
                 }
 
                 // allow move if square is empty or enemy piece
-                if (board.isEmpty(to) || board[to].Color != Color)
+                if (board.IsEmpty(to) || board[to].Color != Color)
                 {
                     yield return to;
                 }
@@ -138,7 +138,7 @@ namespace ChessLogic
             return MovePositions(from, board).Any(pos =>
             {
                 Piece piece = board[pos];
-                return piece != null && piece.Type == Piece_Type.King;
+                return piece != null && piece.Type == PieceType.King;
             });
         }
     }

@@ -19,7 +19,7 @@ namespace ChessLogic
             return new Result(winner, FinishGameReason.CheckMate);
         
         }
-        public static Result draw(FinishGameReason reason)
+        public static Result Draw(FinishGameReason reason)
         {
             return new Result(Player.None, reason);
         }

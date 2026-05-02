@@ -19,7 +19,7 @@ namespace SzachyUi
 
             // display winner + reason
             WinnerText.Text = GetWinnerText(result.Winner);
-            ReasonText.Text = GetReasonText(result.Reason, gameState.Current_Player);
+            ReasonText.Text = GetReasonText(result.Reason, gameState.CurrentPlayer);
         }
 
         private static string GetWinnerText(Player winner)

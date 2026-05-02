@@ -9,7 +9,7 @@ namespace ChessLogic
     internal class Bishop : Piece
 
     {
-        public override Piece_Type Type => Piece_Type.Bishop;
+        public override PieceType Type => PieceType.Bishop;
         public override Player Color { get; }
         private static readonly Direction[] dirs = new Direction[] { Direction.NorthEast, Direction.SouthEast, Direction.SouthWest, Direction.NorthWest };
         public Bishop(Player color)
@@ -19,7 +19,7 @@ namespace ChessLogic
         public override Piece Copy()
         {
             Bishop copy = new Bishop(Color);
-            copy.Has_Moved = Has_Moved;
+            copy.HasMoved = HasMoved;
             return copy;
         }
         public override IEnumerable<Move> GetMoves(Position from, Board board)

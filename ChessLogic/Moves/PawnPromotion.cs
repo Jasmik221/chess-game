@@ -16,9 +16,9 @@ namespace ChessLogic
         public override Position ToPos { get; }
 
         // Type of piece the pawn will be promoted to
-        private readonly Piece_Type _promotionType;
+        private readonly PieceType _promotionType;
 
-        public PawnPromotion(Position from, Position to, Piece_Type promotionType)
+        public PawnPromotion(Position from, Position to, PieceType promotionType)
         {
             FromPos = from;
             ToPos = to;
@@ -30,10 +30,10 @@ namespace ChessLogic
         {
             return _promotionType switch
             {
-                Piece_Type.Queen => new Queen(color),
-                Piece_Type.Rook => new Rook(color),
-                Piece_Type.Bishop => new Bishop(color),
-                Piece_Type.Knight => new Knight(color),
+                PieceType.Queen => new Queen(color),
+                PieceType.Rook => new Rook(color),
+                PieceType.Bishop => new Bishop(color),
+                PieceType.Knight => new Knight(color),
                 _ => throw new ArgumentException("Invalid promotion type")
             };
         }

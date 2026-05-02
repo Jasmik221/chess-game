@@ -7,7 +7,7 @@ namespace ChessLogic
     internal class Pawn : Piece
     {
         // Type of this piece
-        public override Piece_Type Type => Piece_Type.Pawn;
+        public override PieceType Type => PieceType.Pawn;
 
         // Color of the pawn (White / Black)
         public override Player Color { get; }
@@ -34,20 +34,20 @@ namespace ChessLogic
         public override Piece Copy()
         {
             Pawn copy = new Pawn(Color);
-            copy.Has_Moved = Has_Moved;
+            copy.HasMoved = HasMoved;
             return copy;
         }
 
         // Checks if pawn can move forward to empty square
         private static bool CanMoveTo(Position pos, Board board)
         {
-            return Board.IsInside(pos) && board.isEmpty(pos);
+            return Board.IsInside(pos) && board.IsEmpty(pos);
         }
 
         // Checks if pawn can capture on given square
         private bool CanAttack(Position pos, Board board)
         {
-            if (!Board.IsInside(pos) || board.isEmpty(pos))
+            if (!Board.IsInside(pos) || board.IsEmpty(pos))
             {
                 return false;
             }
@@ -58,10 +58,10 @@ namespace ChessLogic
         // Generates all possible promotion moves (Q, R, B, N)
         private static IEnumerable<Move> PromotionMoves(Position from, Position to)
         {
-            yield return new PawnPromotion(from, to, Piece_Type.Queen);
-            yield return new PawnPromotion(from, to, Piece_Type.Rook);
-            yield return new PawnPromotion(from, to, Piece_Type.Bishop);
-            yield return new PawnPromotion(from, to, Piece_Type.Knight);
+            yield return new PawnPromotion(from, to, PieceType.Queen);
+            yield return new PawnPromotion(from, to, PieceType.Rook);
+            yield return new PawnPromotion(from, to, PieceType.Bishop);
+            yield return new PawnPromotion(from, to, PieceType.Knight);
         }
 
         // Forward moves (1 or 2 squares)
@@ -88,7 +88,7 @@ namespace ChessLogic
                 // Double move (only if pawn has not moved yet)
                 Position twoMovesPos = oneMovePos + forward;
 
-                if (!Has_Moved && CanMoveTo(twoMovesPos, board))
+                if (!HasMoved && CanMoveTo(twoMovesPos, board))
                 {
                     yield return new DoublePawn(from, twoMovesPos);
                 }
@@ -102,7 +102,7 @@ namespace ChessLogic
             {
                 Position to = from + forward + dir;
                 
-                if(to== board.GetPawmSkipPos(Color.Opponent()))
+                if(to== board.GetPawnSkipPos(Color.Opponent()))
                 {
                     yield return new EnPassant(from, to);
                 }
@@ -137,7 +137,7 @@ namespace ChessLogic
             return DiagonalMoves(from, board).Any(move =>
             {
                 Piece piece = board[move.ToPos];
-                return piece != null && piece.Type == Piece_Type.King;
+                return piece != null && piece.Type == PieceType.King;
             });
         }
     }

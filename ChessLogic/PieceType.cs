@@ -4,7 +4,7 @@ using System.Text;
 
 namespace ChessLogic
 {
-  public enum Piece_Type
+  public enum PieceType
     {
         Pawn,
         Knight,

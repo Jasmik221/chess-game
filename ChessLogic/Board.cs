@@ -30,7 +30,7 @@ namespace ChessLogic
             set { this[pos.Row, pos.Column] = value; }
         }
 
-        public Position GetPawmSkipPos(Player player)// returns en passant square for given player (if available)
+        public Position GetPawnSkipPos(Player player)// returns en passant square for given player (if available)
         {
             return pawnskiPos[player];
         }
@@ -96,7 +96,7 @@ namespace ChessLogic
                    pos.Column >= 0 && pos.Column < 8;
         }
 
-        public bool isEmpty(Position pos)
+        public bool IsEmpty(Position pos)
         {
             return this[pos] == null;
         }
@@ -110,7 +110,7 @@ namespace ChessLogic
                 {
                     Position pos = new Position(r, c);
 
-                    if (!isEmpty(pos))
+                    if (!IsEmpty(pos))
                     {
                         yield return pos;
                     }
@@ -153,13 +153,13 @@ namespace ChessLogic
             }
             // king + bishop vs king
             if (counting.TotalCount == 3 &&
-                (counting.White(Piece_Type.Bishop) == 1 || counting.Black(Piece_Type.Bishop) == 1))
+                (counting.White(PieceType.Bishop) == 1 || counting.Black(PieceType.Bishop) == 1))
             {
                 return true;
             }
             // king + knight vs king
             if (counting.TotalCount == 3 &&
-                (counting.White(Piece_Type.Knight) == 1 || counting.Black(Piece_Type.Knight) == 1))
+                (counting.White(PieceType.Knight) == 1 || counting.Black(PieceType.Knight) == 1))
             {
                 return true;
             }
@@ -171,8 +171,8 @@ namespace ChessLogic
         {
             Piece king = this[kingPos];
             Piece rook = this[rookPos];
-            return king != null && king.Type == Piece_Type.King && !king.Has_Moved &&
-                   rook != null && rook.Type == Piece_Type.Rook && !rook.Has_Moved;
+            return king != null && king.Type == PieceType.King && !king.HasMoved &&
+                   rook != null && rook.Type == PieceType.Rook && !rook.HasMoved;
         }
 
         public bool CastleRightKS(Player player)
@@ -200,7 +200,7 @@ namespace ChessLogic
             {
                 Piece piece = this[pos];
 
-                if (piece == null || piece.Color != player || piece.Type != Piece_Type.Pawn)
+                if (piece == null || piece.Color != player || piece.Type != PieceType.Pawn)
                 {
                     continue;
                 }
@@ -218,7 +218,7 @@ namespace ChessLogic
 
         public bool CanCaptureEnPassant(Player player)
         {
-            Position skipPos = GetPawmSkipPos(player.Opponent());
+            Position skipPos = GetPawnSkipPos(player.Opponent());
 
             if (skipPos == null)
             {
