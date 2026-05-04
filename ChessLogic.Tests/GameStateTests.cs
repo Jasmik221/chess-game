@@ -68,7 +68,6 @@ namespace ChessLogic.Tests
 
             GameState game = new GameState(board, Player.White);
 
-            // wymuszenie sprawdzenia końca gry
             var moves = game.AllLegalMovesFor(Player.White).ToList();
 
             Assert.True(board.InsufficientMaterial());
