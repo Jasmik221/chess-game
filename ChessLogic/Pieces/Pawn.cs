@@ -4,7 +4,7 @@ using System.Linq;
 
 namespace ChessLogic
 {
-    internal class Pawn : Piece
+    public class Pawn : Piece
     {
         // Type of this piece
         public override PieceType Type => PieceType.Pawn;

@@ -6,7 +6,7 @@ using System.Text;
 
 namespace ChessLogic
 {
-    internal class Bishop : Piece
+    public class Bishop : Piece
 
     {
         public override PieceType Type => PieceType.Bishop;

@@ -5,7 +5,7 @@ using System.Collections.Generic;
 using System.Text;
 namespace ChessLogic
 {
-    internal class Rook : Piece
+   public class Rook : Piece
 
     {
         public override PieceType Type => PieceType.Rook;

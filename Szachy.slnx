@@ -1,4 +1,5 @@
 <Solution>
+  <Project Path="ChessLogic.Tests/ChessLogic.Tests.csproj" Id="9c268976-25c0-4078-90bf-75d0da6ef7fb" />
   <Project Path="ChessLogic/ChessLogic.csproj" Id="66a84f1a-2cfd-421e-955f-523aa2aca5ca" />
   <Project Path="SzachyUi/SzachyUi.csproj" />
 </Solution>

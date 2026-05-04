@@ -5,7 +5,7 @@ using System.Linq;
 
 namespace ChessLogic
 {
-    internal class King : Piece
+   public class King : Piece
     {
         public override PieceType Type => PieceType.King;
         public override Player Color { get; }
