@@ -81,7 +81,7 @@ The application supports advanced chess scenarios such as pawn promotion and dif
 1. Clone the repository:
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/YOUR_REPOSITORY.git
+git clone https://github.com/Jasmik221/Szachy.git
 ```
 
 2. Open the solution file in Visual Studio.
