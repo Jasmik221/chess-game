@@ -72,14 +72,6 @@ Tested areas:
 
 ---
 
-## 📷 Screenshots
-
-The application supports advanced chess scenarios such as pawn promotion and different game endings.
-
-![Chess Game](docs/screenshots/game.png)
-
----
-
 ## 🛠️ Technologies
 
 - C#
