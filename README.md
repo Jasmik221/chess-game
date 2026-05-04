@@ -37,10 +37,25 @@ The project is divided into three main parts:
 ## 🧩 UML Diagrams
 
 ### Class Diagram
-![Class Diagram](docs/uml/chess_class_diagram.png)
+![Class Diagram](docs/uml/chess_class_diagram.puml.png)
 
 ### Move Execution Flow
-![Sequence Diagram](docs/uml/chess_move_sequence.png)
+![Sequence Diagram](docs/uml/chess_move_sequence.puml.png)
+
+### Move Execution Flow
+## 📷 Screenshots
+
+### Pawn Promotion
+![Promotion](docs/screenshots/promotion.png)
+
+### Stalemate
+![Stalemate](docs/screenshots/stalemate.png)
+
+### Draw by Insufficient Material
+![Draw](docs/screenshots/Draw_Material.png)
+
+### Checkmate
+![Win](docs/screenshots/win.png)
 
 ---
 
