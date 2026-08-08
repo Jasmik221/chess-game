@@ -1,97 +1,105 @@
-﻿using ChessLogic;
+using ChessLogic;
 using Xunit;
 
-namespace ChessLogic.Tests
+namespace ChessLogic.Tests;
+
+public class BoardTests
 {
-    public class BoardTests
+    [Theory]
+    [InlineData(7, Player.White)]
+    [InlineData(0, Player.Black)]
+    public void Initial_ShouldPlaceKingsOnStartingPositions(int row, Player player)
     {
-        [Fact]
-        public void Initial_ShouldPlaceWhiteKingOnStartingPosition()
-        {
-            Board board = Board.Initial();
+        Board board = Board.Initial();
 
-            Piece piece = board[new Position(7, 4)];
+        Piece piece = Assert.IsType<King>(board[new Position(row, 4)]);
 
-            Assert.NotNull(piece);
-            Assert.Equal(PieceType.King, piece.Type);
-            Assert.Equal(Player.White, piece.Color);
-        }
+        Assert.Equal(player, piece.Color);
+    }
 
-        [Fact]
-        public void Initial_ShouldPlaceBlackKingOnStartingPosition()
-        {
-            Board board = Board.Initial();
+    [Fact]
+    public void Copy_ShouldCreateIndependentPieceInstances()
+    {
+        Board board = Board.Initial();
 
-            Piece piece = board[new Position(0, 4)];
+        Board copy = board.Copy();
 
-            Assert.NotNull(piece);
-            Assert.Equal(PieceType.King, piece.Type);
-            Assert.Equal(Player.Black, piece.Color);
-        }
+        Assert.NotSame(board, copy);
+        Assert.NotSame(board[new Position(7, 4)], copy[new Position(7, 4)]);
+        Assert.Equal(PieceType.King, copy[new Position(7, 4)]?.Type);
+    }
 
-        [Fact]
-        public void Copy_ShouldCopyPieces()
-        {
-            Board board = Board.Initial();
+    [Fact]
+    public void Copy_ShouldCopyPawnSkipPosition()
+    {
+        Board board = Board.Initial();
+        Position skipPosition = new(3, 4);
+        board.SetPawnSkipPos(Player.White, skipPosition);
 
-            Board copy = board.Copy();
+        Board copy = board.Copy();
 
-            Assert.NotSame(board, copy);
-            Assert.NotNull(copy[new Position(7, 4)]);
-            Assert.Equal(PieceType.King, copy[new Position(7, 4)].Type);
-        }
+        Assert.Equal(skipPosition, copy.GetPawnSkipPos(Player.White));
+    }
 
-        [Fact]
-        public void Copy_ShouldCreateNewPieceInstances()
-        {
-            Board board = Board.Initial();
+    [Theory]
+    [InlineData(4, 4, true)]
+    [InlineData(-1, 4, false)]
+    [InlineData(8, 4, false)]
+    [InlineData(4, -1, false)]
+    [InlineData(4, 8, false)]
+    public void IsInside_ShouldValidateBoardCoordinates(int row, int column, bool expected)
+    {
+        Assert.Equal(expected, Board.IsInside(new Position(row, column)));
+    }
 
-            Board copy = board.Copy();
+    [Fact]
+    public void IsEmpty_ShouldReturnTrueForEmptySquare()
+    {
+        Assert.True(Board.Initial().IsEmpty(new Position(4, 4)));
+    }
 
-            Assert.NotSame(board[new Position(7, 4)], copy[new Position(7, 4)]);
-        }
+    [Fact]
+    public void InsufficientMaterial_ShouldDetectKingsOnly()
+    {
+        Board board = BoardWithKings();
 
-        [Fact]
-        public void Copy_ShouldCopyPawnSkipPosition()
-        {
-            Board board = Board.Initial();
-            Position skipPosition = new Position(3, 4);
+        Assert.True(board.InsufficientMaterial());
+    }
 
-            board.SetPawnSkipPos(Player.White, skipPosition);
+    [Fact]
+    public void InsufficientMaterial_ShouldDetectBishopsOnSameColor()
+    {
+        Board board = BoardWithKings();
+        board[7, 2] = new Bishop(Player.White); // c1, dark square
+        board[0, 5] = new Bishop(Player.Black); // f8, dark square
 
-            Board copy = board.Copy();
+        Assert.True(board.InsufficientMaterial());
+    }
 
-            Assert.Equal(skipPosition, copy.GetPawnSkipPos(Player.White));
-        }
+    [Fact]
+    public void InsufficientMaterial_ShouldNotDetectBishopsOnOppositeColors()
+    {
+        Board board = BoardWithKings();
+        board[7, 2] = new Bishop(Player.White); // c1, dark square
+        board[0, 2] = new Bishop(Player.Black); // c8, light square
 
-        [Fact]
-        public void IsInside_ShouldReturnTrue_ForValidPosition()
-        {
-            Position position = new Position(4, 4);
+        Assert.False(board.InsufficientMaterial());
+    }
 
-            bool result = Board.IsInside(position);
+    [Fact]
+    public void CastleRight_ShouldRejectOpponentRook()
+    {
+        Board board = BoardWithKings();
+        board[7, 7] = new Rook(Player.Black);
 
-            Assert.True(result);
-        }
+        Assert.False(board.CastleRightKS(Player.White));
+    }
 
-        [Fact]
-        public void IsInside_ShouldReturnFalse_ForInvalidPosition()
-        {
-            Position position = new Position(-1, 4);
-
-            bool result = Board.IsInside(position);
-
-            Assert.False(result);
-        }
-
-        [Fact]
-        public void IsEmpty_ShouldReturnTrue_ForEmptySquare()
-        {
-            Board board = Board.Initial();
-
-            bool result = board.IsEmpty(new Position(4, 4));
-
-            Assert.True(result);
-        }
+    private static Board BoardWithKings()
+    {
+        Board board = new();
+        board[7, 4] = new King(Player.White);
+        board[0, 4] = new King(Player.Black);
+        return board;
     }
 }

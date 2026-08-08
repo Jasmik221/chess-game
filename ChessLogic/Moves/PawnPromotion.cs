@@ -16,19 +16,19 @@ namespace ChessLogic
         public override Position ToPos { get; }
 
         // Type of piece the pawn will be promoted to
-        private readonly PieceType _promotionType;
+        public PieceType PromotionType { get; }
 
         public PawnPromotion(Position from, Position to, PieceType promotionType)
         {
             FromPos = from;
             ToPos = to;
-            _promotionType = promotionType;
+            PromotionType = promotionType;
         }
 
         // Creates a new piece based on selected promotion type
         private Piece CreatePromPiece(Player color)
         {
-            return _promotionType switch
+            return PromotionType switch
             {
                 PieceType.Queen => new Queen(color),
                 PieceType.Rook => new Rook(color),
@@ -41,7 +41,8 @@ namespace ChessLogic
         public override bool Execute(Board board)
         {
             // Get the pawn from starting position
-            Piece pawn = board[FromPos];
+            Piece pawn = board[FromPos]
+                ?? throw new InvalidOperationException("The source square is empty.");
 
             // Remove pawn from the board
             board[FromPos] = null;

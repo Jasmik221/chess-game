@@ -24,7 +24,7 @@ namespace SzachyUi
         private GameState gameState;
 
         // Currently selected square
-        private Position selectedPos = null;
+        private Position? selectedPos;
 
         public MainWindow()
         {
@@ -70,7 +70,7 @@ namespace SzachyUi
             {
                 for (int c = 0; c < 8; c++)
                 {
-                    Piece piece = board[r, c];
+                    Piece? piece = board[r, c];
                     pieceImages[r, c].Source = Images.GetImage(piece);
                 }
             }
@@ -130,7 +130,7 @@ namespace SzachyUi
             HideHighlights();
 
             // Check if clicked square is a valid move
-            if (moveCache.TryGetValue(pos, out Move move))
+            if (moveCache.TryGetValue(pos, out Move? move))
             {
               
 
@@ -247,7 +247,6 @@ namespace SzachyUi
             selectedPos = null;
             HideHighlights();
             moveCache.Clear();
-            selectedPos = null;
 
             gameState = new GameState(Board.Initial(), Player.White);
             DrawBoard(gameState.Board);

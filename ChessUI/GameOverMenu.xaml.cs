@@ -8,14 +8,15 @@ namespace SzachyUi
     public partial class GameOverMenu : UserControl
     {
         // event used to tell MainWindow what user clicked (restart / exit)
-        public event Action<Option> OptionSelect;
+        public event Action<Option>? OptionSelect;
 
         public GameOverMenu(GameState gameState)
         {
             InitializeComponent();
 
             // get final result from game
-            Result result = gameState.Result;
+            Result result = gameState.Result
+                ?? throw new InvalidOperationException("The game has not ended yet.");
 
             // display winner + reason
             WinnerText.Text = GetWinnerText(result.Winner);

@@ -52,7 +52,7 @@ namespace ChessLogic
                 return false;
             }
 
-            return board[pos].Color != Color;
+            return board[pos]!.Color != Color;
         }
 
         // Generates all possible promotion moves (Q, R, B, N)
@@ -136,7 +136,7 @@ namespace ChessLogic
         {
             return DiagonalMoves(from, board).Any(move =>
             {
-                Piece piece = board[move.ToPos];
+                Piece? piece = board[move.ToPos];
                 return piece != null && piece.Type == PieceType.King;
             });
         }

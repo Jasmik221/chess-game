@@ -1,7 +1,5 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Drawing;
-using System.Text;
 
 namespace ChessLogic
 {
@@ -22,13 +20,17 @@ namespace ChessLogic
         }
         public void Increment(Player color, PieceType type)// Increments the count for the given piece type and player color
         {
-            if (color == null) return;
             if (color == Player.White)
             {
                 WhitepieceCounts[type]++;
             }
-            else if(color == Player.Black) {
+            else if (color == Player.Black)
+            {
                 BlackpieceCounts[type]++;
+            }
+            else
+            {
+                throw new ArgumentOutOfRangeException(nameof(color), color, "A piece must be white or black.");
             }
             TotalCount++;
         }

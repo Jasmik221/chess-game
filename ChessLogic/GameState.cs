@@ -13,7 +13,7 @@ namespace ChessLogic
         public Player CurrentPlayer { get; private set; }
 
         // Null means game is still ongoing.
-        public Result Result { get; private set; } = null;
+        public Result? Result { get; private set; }
 
         // Counts half-moves without captures or pawn moves.
         private int noCaptureOrPawnMoveCount = 0;
@@ -35,12 +35,12 @@ namespace ChessLogic
 
         public IEnumerable<Move> LegalMovesForPiece(Position pos)
         {
-            if (Board.IsEmpty(pos) || Board[pos].Color != CurrentPlayer)
+            if (!Board.IsInside(pos) || Board[pos]?.Color != CurrentPlayer)
             {
                 return Enumerable.Empty<Move>();
             }
 
-            Piece piece = Board[pos];
+            Piece piece = Board[pos]!;
 
             return piece.GetMoves(pos, Board)
                 .Where(move => !CapturesKing(move))
@@ -49,20 +49,30 @@ namespace ChessLogic
 
         private bool CapturesKing(Move move)
         {
-            Piece piece = Board[move.ToPos];
+            Piece? piece = Board[move.ToPos];
             return piece != null && piece.Type == PieceType.King;
         }
 
         public void MakeMove(Move move)
         {
-            if (CapturesKing(move) || !move.IsLegal(Board))
+            ArgumentNullException.ThrowIfNull(move);
+
+            if (IsGameOver())
+            {
+                throw new InvalidOperationException("The game is already over.");
+            }
+
+            Move? legalMove = LegalMovesForPiece(move.FromPos)
+                .FirstOrDefault(candidate => MovesMatch(candidate, move));
+
+            if (legalMove is null)
             {
                 throw new InvalidOperationException("Illegal move.");
             }
 
             Board.SetPawnSkipPos(CurrentPlayer, null);
 
-            bool captureOrPawnMove = move.Execute(Board);
+            bool captureOrPawnMove = legalMove.Execute(Board);
 
             if (captureOrPawnMove)
             {
@@ -82,12 +92,26 @@ namespace ChessLogic
             CheckForGameEnd();
         }
 
+        private static bool MovesMatch(Move candidate, Move requested)
+        {
+            if (candidate.Type != requested.Type ||
+                candidate.FromPos != requested.FromPos ||
+                candidate.ToPos != requested.ToPos)
+            {
+                return false;
+            }
+
+            return candidate is not PawnPromotion candidatePromotion ||
+                   requested is PawnPromotion requestedPromotion &&
+                   candidatePromotion.PromotionType == requestedPromotion.PromotionType;
+        }
+
         public IEnumerable<Move> AllLegalMovesFor(Player player)
         {
             IEnumerable<Move> moveCandidates = Board.PiecePositionsFor(player)
                 .SelectMany(pos =>
                 {
-                    Piece piece = Board[pos];
+                    Piece piece = Board[pos]!;
                     return piece.GetMoves(pos, Board);
                 });
 

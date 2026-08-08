@@ -18,7 +18,7 @@ namespace SzachyUi
     /// </summary>
     public partial class PauseRestartMenu : UserControl
     {
-        public event Action<Option> OptionSelected;
+        public event Action<Option>? OptionSelected;
         public PauseRestartMenu()
         {
             InitializeComponent();

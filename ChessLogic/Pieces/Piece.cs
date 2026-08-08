@@ -29,7 +29,7 @@ namespace ChessLogic
                     continue;
                 }
 
-                Piece piece = board[pos];
+                Piece piece = board[pos]!;
 
                 // enemy piece can be captured, then stop
                 if (piece.Color != Color)
@@ -52,7 +52,7 @@ namespace ChessLogic
             // used for check detection
             return GetMoves(from, board).Any(move =>
             {
-                Piece piece = board[move.ToPos];
+                Piece? piece = board[move.ToPos];
                 return piece != null && piece.Type == PieceType.King;
             });
         }

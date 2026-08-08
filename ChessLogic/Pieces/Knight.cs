@@ -38,7 +38,7 @@ namespace ChessLogic
         {
             return PotentialToPositions(from).Where(pos =>
                 Board.IsInside(pos) &&
-                (board.IsEmpty(pos) || board[pos].Color != Color)
+                (board.IsEmpty(pos) || board[pos]!.Color != Color)
             );
         }
 

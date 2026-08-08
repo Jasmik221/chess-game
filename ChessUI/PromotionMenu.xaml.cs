@@ -19,7 +19,7 @@ namespace SzachyUi
     /// </summary>
     public partial class PromotionMenu : UserControl
     {
-        public event Action<PieceType> PieceSelected;
+        public event Action<PieceType>? PieceSelected;
 
         public PromotionMenu(Player player)
         {
