@@ -47,7 +47,7 @@ namespace ChessLogic
             int emptyCount = 0;
             for (int col = 0; col < 8; col++)
             {
-                Piece piece = board[row, col];
+                Piece? piece = board[row, col];
                 if (piece == null)
                 {
                     emptyCount++;
@@ -111,13 +111,11 @@ namespace ChessLogic
                 sb.Append('-');
                 return;
             }
-            Position pos = board.GetPawnSkipPos(currentPlayer.Opponent());
+            Position pos = board.GetPawnSkipPos(currentPlayer.Opponent())!;
             char file = (char)('a' + pos.Column);
             int rank = 8- pos.Row;
             sb.Append(file);
             sb.Append(rank);
-            // This method is a placeholder for adding en passant target square to the state string.
-            // The actual implementation would depend on how the Board class tracks en passant possibilities.
         }
 
     }

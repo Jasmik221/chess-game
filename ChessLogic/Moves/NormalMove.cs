@@ -18,7 +18,8 @@ namespace ChessLogic
 
         public override bool Execute(Board board)
         {
-            Piece piece = board[FromPos];
+            Piece piece = board[FromPos]
+                ?? throw new InvalidOperationException("The source square is empty.");
             bool capture = !board.IsEmpty(ToPos);
             board[ToPos] = piece;
             board[FromPos] = null;

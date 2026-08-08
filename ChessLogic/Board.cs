@@ -7,37 +7,37 @@ namespace ChessLogic
 {
     public class Board
     {
-        private readonly Piece[,] pieces = new Piece[8, 8];
+        private readonly Piece?[,] pieces = new Piece?[8, 8];
 
         // stores en passant square for each player (if available)
-        private readonly Dictionary<Player, Position> pawnskiPos = new Dictionary<Player, Position>
+        private readonly Dictionary<Player, Position?> pawnSkipPositions = new()
         {
             {Player.White, null },
             {Player.Black, null  },
         };
 
         // access board like board[row, col]
-        public Piece this[int row, int col]
+        public Piece? this[int row, int col]
         {
             get { return pieces[row, col]; }
             set { pieces[row, col] = value; }
         }
 
         // access board like board[pos]
-        public Piece this[Position pos]
+        public Piece? this[Position pos]
         {
             get { return this[pos.Row, pos.Column]; }
             set { this[pos.Row, pos.Column] = value; }
         }
 
-        public Position GetPawnSkipPos(Player player)// returns en passant square for given player (if available)
+        public Position? GetPawnSkipPos(Player player)// returns en passant square for given player (if available)
         {
-            return pawnskiPos[player];
+            return pawnSkipPositions[player];
         }
 
-        public void SetPawnSkipPos(Player player, Position pos)// sets en passant square for given player
+        public void SetPawnSkipPos(Player player, Position? pos)// sets en passant square for given player
         {
-            pawnskiPos[player] = pos;
+            pawnSkipPositions[player] = pos;
         }
 
         public static Board Initial()// creates initial board setup with pieces in starting positions
@@ -53,7 +53,7 @@ namespace ChessLogic
 
             foreach (Position pos in PiecePositions())
             {
-                copy[pos] = this[pos].Copy();
+                copy[pos] = this[pos]!.Copy();
             }
 
             copy.SetPawnSkipPos(Player.White, GetPawnSkipPos(Player.White));
@@ -123,7 +123,7 @@ namespace ChessLogic
         // positions of pieces belonging to given player
         public IEnumerable<Position> PiecePositionsFor(Player player)
         {
-            return PiecePositions().Where(pos => this[pos].Color == player);
+            return PiecePositions().Where(pos => this[pos]!.Color == player);
         }
 
         public bool IsInCheck(Player player)
@@ -131,7 +131,7 @@ namespace ChessLogic
             // check if any enemy piece can attack king
             return PiecePositionsFor(player.Opponent()).Any(pos =>
             {
-                Piece piece = this[pos];
+                Piece piece = this[pos]!;
                 return piece.canCaptureKing(pos, this);
             });
         }
@@ -140,7 +140,7 @@ namespace ChessLogic
             Counting counting = new Counting();
             foreach (Position pos in PiecePositions())
             {
-                Piece piece = this[pos];
+                Piece piece = this[pos]!;
                 counting.Increment(piece.Color, piece.Type);
             }
             return counting;
@@ -165,24 +165,36 @@ namespace ChessLogic
             {
                 return true;
             }
+            int bishopCount = counting.White(PieceType.Bishop) + counting.Black(PieceType.Bishop);
+
+            // Only kings and bishops remain, and every bishop moves on the same square color.
+            if (bishopCount > 0 && counting.TotalCount == bishopCount + 2)
+            {
+                return PiecePositions()
+                    .Where(pos => this[pos]!.Type == PieceType.Bishop)
+                    .Select(pos => pos.SquareColor())
+                    .Distinct()
+                    .Count() == 1;
+            }
+
             return false;
 
 
         }
-        private bool IsUnmovedKingAndRook(Position kingPos, Position rookPos)// checks if given positions contain unmoved king and rook 
+        private bool IsUnmovedKingAndRook(Player player, Position kingPos, Position rookPos)// checks if given positions contain unmoved king and rook
         {
-            Piece king = this[kingPos];
-            Piece rook = this[rookPos];
-            return king != null && king.Type == PieceType.King && !king.HasMoved &&
-                   rook != null && rook.Type == PieceType.Rook && !rook.HasMoved;
+            Piece? king = this[kingPos];
+            Piece? rook = this[rookPos];
+            return king != null && king.Color == player && king.Type == PieceType.King && !king.HasMoved &&
+                   rook != null && rook.Color == player && rook.Type == PieceType.Rook && !rook.HasMoved;
         }
 
         public bool CastleRightKS(Player player)
         {
             return player switch
             {
-                Player.White => IsUnmovedKingAndRook(new Position(7, 4), new Position(7, 7)),
-                Player.Black => IsUnmovedKingAndRook(new Position(0, 4), new Position(0, 7)),
+                Player.White => IsUnmovedKingAndRook(player, new Position(7, 4), new Position(7, 7)),
+                Player.Black => IsUnmovedKingAndRook(player, new Position(0, 4), new Position(0, 7)),
                 _ => false
             };
         }
@@ -191,8 +203,8 @@ namespace ChessLogic
         {
             return player switch
             {
-                Player.White => IsUnmovedKingAndRook(new Position(7, 4), new Position(7, 0)),
-                Player.Black => IsUnmovedKingAndRook(new Position(0, 4), new Position(0, 0)),
+                Player.White => IsUnmovedKingAndRook(player, new Position(7, 4), new Position(7, 0)),
+                Player.Black => IsUnmovedKingAndRook(player, new Position(0, 4), new Position(0, 0)),
                 _ => false
             };
         }
@@ -200,7 +212,7 @@ namespace ChessLogic
         {
             foreach (Position pos in pawnPositions.Where(IsInside))
             {
-                Piece piece = this[pos];
+                Piece? piece = this[pos];
 
                 if (piece == null || piece.Color != player || piece.Type != PieceType.Pawn)
                 {
@@ -220,7 +232,7 @@ namespace ChessLogic
 
         public bool CanCaptureEnPassant(Player player)
         {
-            Position skipPos = GetPawnSkipPos(player.Opponent());
+            Position? skipPos = GetPawnSkipPos(player.Opponent());
 
             if (skipPos == null)
             {

@@ -29,15 +29,15 @@ namespace ChessLogic
         }
 
         // check if there is a rook in given position that hasn't moved yet
-        private static bool IsRookmove(Position pos, Board board)
+        private bool IsUnmovedOwnRook(Position pos, Board board)
         {
             if (board.IsEmpty(pos))
             {
                 return false;
             }
 
-            Piece piece = board[pos];
-            return piece.Type == PieceType.Rook && !piece.HasMoved;
+            Piece piece = board[pos]!;
+            return piece.Color == Color && piece.Type == PieceType.Rook && !piece.HasMoved;
         }
 
         // check if all squares between king and rook are empty
@@ -62,7 +62,7 @@ namespace ChessLogic
                 new Position(from.Row, 6)
             };
 
-            return IsRookmove(rookPos, board) && AllEpmty(betweenPositions, board);
+            return IsUnmovedOwnRook(rookPos, board) && AllEpmty(betweenPositions, board);
         }
 
         // queen side castling (long castle)
@@ -82,7 +82,7 @@ namespace ChessLogic
                 new Position(from.Row, 3)
             };
 
-            return IsRookmove(rookPos, board) && AllEpmty(betweenPositions, board);
+            return IsUnmovedOwnRook(rookPos, board) && AllEpmty(betweenPositions, board);
         }
 
         public override Piece Copy()
@@ -105,7 +105,7 @@ namespace ChessLogic
                 }
 
                 // allow move if square is empty or enemy piece
-                if (board.IsEmpty(to) || board[to].Color != Color)
+                if (board.IsEmpty(to) || board[to]!.Color != Color)
                 {
                     yield return to;
                 }
@@ -137,7 +137,7 @@ namespace ChessLogic
             // used for check detection (ignore legality, just raw attack)
             return MovePositions(from, board).Any(pos =>
             {
-                Piece piece = board[pos];
+                Piece? piece = board[pos];
                 return piece != null && piece.Type == PieceType.King;
             });
         }

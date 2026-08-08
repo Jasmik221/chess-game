@@ -1,108 +1,90 @@
-# ♟️ Chess Game in C#
+# Chess Game in C#
 
-## 📌 Overview
-Chess Game is a desktop chess application built in C# using WPF.  
-The project implements chess rules, move validation, game ending conditions, and separates core game logic from the user interface.
+A desktop chess application built with C# and WPF. The project keeps the chess
+rules independent from the user interface and includes automated tests for the
+most important rules and game-state transitions.
 
----
+## Features
 
-## 🚀 Features
+- Complete piece movement and legal-move validation
+- Check, checkmate, and stalemate detection
+- Castling on both sides
+- En passant
+- Promotion to queen, rook, bishop, or knight
+- Draw detection:
+  - insufficient material
+  - fifty-move rule
+  - threefold repetition
+- Restart and pause menus
+- WPF graphical interface
 
-- Full chess rules implementation:
-  - Piece movement
-  - Castling
-  - En passant
-  - Pawn promotion
-- Game end detection:
-  - Checkmate
-  - Stalemate
-  - Insufficient material
-  - Fifty-move rule
-  - Threefold repetition
-- Turn-based gameplay
-- Graphical user interface built with WPF
+## Architecture
 
----
+- **ChessLogic** — board representation, pieces, moves, validation, and results
+- **ChessUI** — WPF interface and player interaction
+- **ChessLogic.Tests** — xUnit regression and rules tests
 
-## 🧠 Architecture
+The UI can only execute moves generated and validated by `ChessLogic`. This
+keeps the game state valid even if another client uses the logic library later.
 
-The project is divided into three main parts:
+## Documentation
 
-- **ChessLogic** – core game logic, board representation, pieces, moves and rules
-- **ChessUI** – WPF user interface and player interaction
-- **ChessLogic.Tests** – unit tests for the core game logic
+### Class diagram
 
----
+![Class diagram](docs/uml/chess_class_diagram.puml.png)
 
-## 🧩 UML Diagrams
+### Move execution flow
 
-### Class Diagram
-![Class Diagram](docs/uml/chess_class_diagram.puml.png)
+![Move execution sequence](docs/uml/chess_move_sequence.puml.png)
 
-### Move Execution Flow
-![Sequence Diagram](docs/uml/chess_move_sequence.puml.png)
+## Screenshots
 
-### Move Execution Flow
-## 📷 Screenshots
+### Pawn promotion
 
-### Pawn Promotion
 ![Promotion](docs/screenshots/promotion.png)
 
 ### Stalemate
+
 ![Stalemate](docs/screenshots/stalemate.png)
 
-### Draw by Insufficient Material
+### Draw by insufficient material
+
 ![Draw](docs/screenshots/Draw_Material.png)
 
 ### Checkmate
+
 ![Win](docs/screenshots/win.png)
 
----
+## Requirements
 
-## 🧪 Tests
+- Windows
+- .NET 10 SDK
+- Visual Studio with the **.NET desktop development** workload, or the .NET CLI
 
-The project includes unit tests written with xUnit.
-
-Tested areas:
-- board initialization
-- board copying
-- game state transitions
-- legal move generation
-- basic move validation
-
----
-
-## 🛠️ Technologies
-
-- C#
-- .NET
-- WPF
-- xUnit
-- PlantUML
-- Object-Oriented Programming
-
----
-
-## ▶️ How to run
-
-1. Clone the repository:
+## Run the application
 
 ```bash
-git clone https://github.com/Jasmik221/Szachy.git
+git clone https://github.com/Jasmik221/chess-game.git
+cd chess-game
+dotnet run --project ChessUI/Ui.csproj
 ```
 
-2. Open the solution file in Visual Studio.
+You can also open `Szachy.slnx` in Visual Studio and set `ChessUI` as the startup
+project.
 
-3. Set `ChessUI` as the startup project.
+## Run the tests
 
-4. Run the application.
+```bash
+dotnet test Szachy.slnx
+```
 
----
+The test suite covers board initialization and copying, move integrity,
+castling, en passant, promotion, checkmate, threefold repetition, and
+insufficient-material scenarios.
 
-## 📈 Future Improvements
+## Possible next steps
 
-- AI opponent using Minimax
-- Move history
-- Undo move
+- AI opponent using minimax
+- Move history and undo
 - Online multiplayer
-- More unit tests for special moves
+- Additional endgame and UI automation tests

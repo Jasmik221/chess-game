@@ -35,6 +35,10 @@ namespace ChessLogic
                 rookToPos = new Position(kingpos.Row, 3);
                 ToPos = new Position(kingpos.Row, 2);
             }
+            else
+            {
+                throw new ArgumentException("A castle move must be king-side or queen-side.", nameof(type));
+            }
         }
 
         public override bool Execute(Board board)
@@ -50,7 +54,9 @@ namespace ChessLogic
 
         public override bool IsLegal(Board board)
         {
-            Player player = board[FromPos].Color;
+            Piece king = board[FromPos]
+                ?? throw new InvalidOperationException("The source square is empty.");
+            Player player = king.Color;
 
             // king cannot castle while already in check
             if (board.IsInCheck(player))

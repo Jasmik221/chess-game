@@ -24,7 +24,9 @@ namespace ChessLogic
 
         public override bool Execute(Board board)
         {
-            Player player = board[FromPos].Color;
+            Piece pawn = board[FromPos]
+                ?? throw new InvalidOperationException("The source square is empty.");
+            Player player = pawn.Color;
 
             // store position for possible en passant capture
             board.SetPawnSkipPos(player, skippedPos);

@@ -13,7 +13,9 @@ namespace ChessLogic
     
     public virtual bool IsLegal(Board board)//Checks if the move is legal by executing it on a copy of the board and checking if the player is in check after the move
         {
-            Player player = board[FromPos].Color;
+            Piece piece = board[FromPos]
+                ?? throw new InvalidOperationException("The source square is empty.");
+            Player player = piece.Color;
             Board boardCopy = board.Copy();
             Execute(boardCopy);
             return !boardCopy.IsInCheck(player);

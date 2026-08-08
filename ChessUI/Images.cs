@@ -33,7 +33,7 @@ namespace SzachyUi
             return new BitmapImage(new Uri(filePath, UriKind.Relative));
         }
         //returns image source for given piece
-        public static ImageSource GetImage(Piece piece)
+        public static ImageSource? GetImage(Piece? piece)
         {
             if (piece == null)
             {
@@ -49,7 +49,7 @@ namespace SzachyUi
             {
                 Player.White => whiteSources[type],
                 Player.Black => blackSources[type],
-                _ => null
+                _ => throw new ArgumentOutOfRangeException(nameof(color), color, "A piece must be white or black.")
             };
         }
     }

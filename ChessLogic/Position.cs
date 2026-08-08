@@ -18,7 +18,7 @@ namespace ChessLogic
             return (Row + Column) % 2 == 0 ? Player.White : Player.Black;
         }
 
-        public override bool Equals(object obj)
+        public override bool Equals(object? obj)
         {
             if (obj is Position other)
             {
@@ -32,7 +32,7 @@ namespace ChessLogic
             return HashCode.Combine(Row, Column);
         }
 
-        public static bool operator ==(Position left, Position right)
+        public static bool operator ==(Position? left, Position? right)
         {
             if (ReferenceEquals(left, right))
                 return true;
@@ -43,7 +43,7 @@ namespace ChessLogic
             return left.Equals(right);
         }
 
-        public static bool operator !=(Position left, Position right)
+        public static bool operator !=(Position? left, Position? right)
         {
             return !(left == right);
         }
